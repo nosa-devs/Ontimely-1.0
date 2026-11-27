@@ -1,6 +1,7 @@
 
 body {
   background-color: var(--neutral-500);
+  padding: 20px;
 }
 
 #root {
@@ -20,7 +21,8 @@ h2,
 h3 {
   font-family: var(--font-primary);
   font-weight: 500;
-  color: var(--text-h);
+  color: var(--black);
+  margin: 0;
 }
 
 h1 {
@@ -48,7 +50,10 @@ p {
 /* Buttons */
 .btn {
   border-radius: 100%;
+  border: none;
   display: flex;
+  margin: 0;
+  outline: none;
 }
 .btn-sm {
   font-size: var(--font-sm);
@@ -71,6 +76,26 @@ p {
   padding-left: 0;
   padding-right: 0;
   aspect-ratio: 1/1;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--neutral-50);
+}
+
+.icon-sm {
+  padding: 0 4px 0;
+}
+
+.icon-md {
+  padding: 0 8px 0;
+}
+
+.icon-lg {
+  padding: 0 12px 0;
+}
+
+.ico-xl {
+  padding: 0 16px 0;
 }
 
 /* Header */
@@ -98,12 +123,11 @@ p {
 .header-left h1 {
   font-family: var(--font-primary);
   font-size: 24px;
-  font-weight: 600;
-  color: var(--neutral-900);
+  font-weight: 700;
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
 }
