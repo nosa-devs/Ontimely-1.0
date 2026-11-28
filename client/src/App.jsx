@@ -11,10 +11,12 @@ import WeeklyChart from './WeeklyChart.jsx';
 import UpcomingDeadlines from './UpcomingDeadlines.jsx';
 import MobileNavbar from './MobileNavbar.jsx';
 import NewAssignmentModal from './NewAssignmentModal.jsx';
+import AssignmentDetailsModal from './AssignmentDetailsModal.jsx';
 
 function App() {
     const [activePage, setActivePage] = useState('home');
-    const [showAssignmentModal, setShowAssignmentModal] = useState(false);
+    const [activeModal, setActiveModal] = useState(null);
+    const [assignmentData, setAssignmentData] = useState({});
 
     return (
         <div className="app">
@@ -34,12 +36,23 @@ function App() {
             <MobileNavbar
                 activePage={activePage}
                 onNavigate={setActivePage}
-                onAddClick={() => setShowAssignmentModal(true)}
+                onAddClick={() => setActiveModal('new-assignment')}
             />
 
-            {showAssignmentModal && (
+            {activeModal === 'new-assignment' && (
                 <NewAssignmentModal
-                    onClose={() => setShowAssignmentModal(false)}
+                    onClose={() => setActiveModal(null)}
+                    onContinue={(data) => {
+                        setAssignmentData(data);
+                        setActiveModal('assignment-details');
+                    }}
+                />
+            )}
+
+            {activeModal === 'assignment-details' && (
+                <AssignmentDetailsModal
+                    onClose={() => setActiveModal(null)}
+                    assignmentData={assignmentData}
                 />
             )}
         </div>

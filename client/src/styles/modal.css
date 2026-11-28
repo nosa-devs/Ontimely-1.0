@@ -149,3 +149,34 @@ select option:checked {
     flex: 1;
     min-width: 0;
 }
+
+/* Assignment description */
+.assignment-form textarea {
+    width: 100%;
+    min-height: 120px;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid var(--neutral-600);
+    border-radius: 12px;
+    outline: none;
+    background: var(--neutral-50);
+    color: var(--neutral-900);
+    font: inherit;
+    resize: vertical;
+}
+
+.assignment-form textarea:focus {
+    border-color: var(--red-500);
+    outline: none;
+    box-shadow: none;
+}
+
+.assignment-form textarea::placeholder {
+    color: var(--neutral-800);
+}
+
+.character-count {
+    align-self: flex-end;
+    font-size: 12px;
+    color: var(--neutral-800);
+}

@@ -1,0 +1,129 @@
+
+import { useState } from 'react';
+import { XIcon } from '@phosphor-icons/react';
+
+function AssignmentDetailsModal({ onClose, onBack, onSubmit, assignmentData }) {
+    const [details, setDetails] = useState({
+        gradePercentage: '',
+        hours: '',
+        minutes: '',
+        description: ''
+    });
+
+    const updateField = (field, value) => {
+        setDetails((prev) => ({
+            ...prev,
+            [field]: value
+        }));
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+
+        onSubmit?.({
+            ...assignmentData,
+            ...details
+        });
+    };
+
+    return (
+        <div className="new-assignment-overlay" onClick={onClose}>
+            <section
+                className="new-assignment-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="assignment-details-title"
+                onClick={(e) => e.stopPropagation()}
+            >
+                <div className="modal-progress">
+                    <div className="progress-indicator"></div>
+                    <div className="progress-indicator active"></div>
+                </div>
+
+                <div className="modal-header">
+                    <h2 id="assignment-details-title">New assignment</h2>
+
+                    <button
+                        type="button"
+                        className="modal-close"
+                        onClick={onClose}
+                        aria-label="Close modal"
+                    >
+                        <XIcon size={24} />
+                    </button>
+                </div>
+
+                <form className="assignment-form" onSubmit={handleSubmit}>
+                    <div className="form-field">
+                        <label htmlFor="grade-percentage">
+                            Percentage of overall grade
+                        </label>
+
+                        <input
+                            id="grade-percentage"
+                            type="number"
+                            min="0"
+                            max="100"
+                            placeholder="20%"
+                            value={details.gradePercentage}
+                            onChange={(e) => updateField('gradePercentage', e.target.value)}
+                        />
+                    </div>
+
+                    <div className="form-field">
+                        <label>Due time</label>
+
+                        <div className="date-inputs">
+                            <input
+                                type="number"
+                                min="0"
+                                max="23"
+                                placeholder="Hours"
+                                aria-label="Due time hours"
+                                value={details.hours}
+                                onChange={(e) => updateField('hours', e.target.value)}
+                            />
+
+                            <input
+                                type="number"
+                                min="0"
+                                max="59"
+                                placeholder="Minutes"
+                                aria-label="Due time minutes"
+                                value={details.minutes}
+                                onChange={(e) => updateField('minutes', e.target.value)}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="form-field">
+                        <label htmlFor="assignment-description">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="assignment-description"
+                            placeholder="Describe the assignment"
+                            maxLength={200}
+                            value={details.description}
+                            onChange={(e) => updateField('description', e.target.value)}
+                        />
+
+                        <span className="character-count">
+                            {details.description.length}/200
+                        </span>
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="btn btn-primary btn-lg modal-action"
+                    >
+                        Create assignment
+                    </button>
+                </form>
+            </section>
+        </div>
+    );
+}
+
+export default AssignmentDetailsModal;
