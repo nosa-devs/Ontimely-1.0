@@ -8,16 +8,16 @@ function Header() {
           alt="Profile"
           className="header-avatar"
         />
-        <h1>Hi, Dex</h1>
+        <h2>Hi, Dex</h2>
       </div>
 
       <div className="header-right">
-        <button className="header-button btn icon icon-md">
-          <GearSixIcon size={24} />
+        <button className="header-button btn btn-outline icon icon-md">
+          <GearSixIcon size={20} />
         </button>
 
-        <button className="header-button btn icon icon-md">
-          <BellSimpleIcon size={24} />
+        <button className="header-button btn btn-outline icon icon-md">
+          <BellSimpleIcon size={20} />
         </button>
       </div>
     </header>

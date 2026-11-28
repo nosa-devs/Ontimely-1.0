@@ -3,6 +3,7 @@ import './styles/variables.css'
 import Header from './Header.jsx';
 import StatsCard from './StatsCard.jsx';
 import WeeklyChart from './WeeklyChart.jsx';
+import UpcomingDeadlines from './UpcomingDeadlines.jsx';
 import { useState } from 'react'
 
 
@@ -18,6 +19,7 @@ function App() {
         <StatsCard title="Pending" value={12} />
       </div>
       <WeeklyChart /> 
+      <UpcomingDeadlines />
 
     </div>
   );

@@ -1,8 +1,7 @@
-
 body {
   background-color: var(--neutral-500);
-  padding: 20px;
-  padding-bottom: 0;
+  padding: 32px 20px 0;
+
   font-size: var(--font-sm);
   margin: 0;
 }
@@ -10,7 +9,8 @@ body {
 .app {
   margin: 0 auto;
   padding: 0;
-  text-align: center;;
+  text-align: center;
+  ;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -30,18 +30,22 @@ h3 {
 h1 {
   font-size: 64px;
   letter-spacing: -1.68px;
+
   @media (max-width: 1024px) {
     font-size: 32px;
   }
 }
+
 h2 {
   font-size: 48px;
   line-height: 118%;
   letter-spacing: -0.24px;
+
   @media (max-width: 1024px) {
     font-size: 20px;
   }
 }
+
 p {
   margin: 0;
   font-family: var(--font-secondary);
@@ -58,6 +62,7 @@ p {
 .lg {
   font-size: var(--font-lg);
 }
+
 /* Buttons */
 .btn {
   border-radius: 100%;
@@ -65,6 +70,20 @@ p {
   display: flex;
   margin: 0;
   outline: none;
+}
+
+.btn-primary {
+  background-color: var(--primary-500);
+  color: var(--neutral-50);
+}
+
+.btn-secondary {
+  background-color: var(--black);
+  color: var(--neutral-50);
+}
+
+.btn-outline {
+  background-color: var(--neutral-50);
 }
 .btn-sm {
   font-size: var(--font-sm);
@@ -75,8 +94,9 @@ p {
 .btn-md {
   font-size: var(--font-md);
   padding: 16px 8px;
-  gap: 4px;  
+  gap: 4px;
 }
+
 .btn-lg {
   font-size: var(--font-lg);
   padding: 8px 4px;
@@ -90,7 +110,6 @@ p {
   height: 100%;
   align-items: center;
   justify-content: center;
-  background-color: var(--neutral-50);
 }
 
 .icon-sm {
@@ -98,6 +117,7 @@ p {
 }
 
 .icon-md {
+  size: 20px;
   padding: 0 8px 0;
 }
 
@@ -146,7 +166,7 @@ p {
   width: 100%;
 }
 
-.stats-container{
+.stats-container {
   display: flex;
   flex-direction: row;
   width: 100%;
@@ -158,6 +178,7 @@ p {
   h2 {
     text-align: left;
   }
+
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -170,7 +191,6 @@ p {
   align-items: start;
   padding: 24px;
   background: var(--neutral-50);
-  border: 1px solid var(--neutral-600);
   border-radius: 16px;
 }
 
@@ -180,7 +200,7 @@ p {
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  height: 150px;
+  height: 100px;
 }
 
 .chart-column {
@@ -205,4 +225,56 @@ p {
   justify-content: center;
   width: 100%;
   height: 100%;
+}
+
+/* Deadline */
+.assignments-section {
+  h2 {
+    text-align: left;
+  }
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.assignments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.assignment-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 16px;
+  border-radius: 12px;
+  background: var(--neutral-50);
+}
+
+.assignment-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.assignment-title {
+  margin: 0;
+}
+
+.assignment-deadline {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.assignment-deadline p {
+  margin: 0;
+}
+
+.assignment-right {
+  display: flex;
+  align-items: center;
 }
