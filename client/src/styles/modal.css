@@ -1,0 +1,151 @@
+
+/* Overlay */
+.new-assignment-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* Modal container */
+.new-assignment-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 16px 24px 24px;
+    background: var(--neutral-500);
+    border-radius: 24px 24px 0 0;
+    box-sizing: border-box;
+    font-family: var(--font-secondary);
+}
+
+/* Progress indicators */
+.modal-progress {
+    display: flex;
+    gap: 8px;
+}
+
+.progress-indicator {
+    flex: 1;
+    height: 8px;
+    border-radius: 100px;
+    background: var(--primary-100);
+}
+
+.progress-indicator.active {
+    background: var(--primary-300);
+}
+
+/* Modal header */
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal-header h2 {
+    margin: 0;
+}
+
+.modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--neutral-900);
+    cursor: pointer;
+}
+
+/* Form layout */
+.assignment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+/* Inputs */
+.form-field input,
+.form-field select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid var(--neutral-600);
+    border-radius: 100px;
+    outline: none;
+    background: var(--neutral-50);
+    color: var(--neutral-900);
+    font: inherit;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+    border-color: var(--red-500);
+}
+
+.form-field input::placeholder {
+    color: var(--neutral-800);
+}
+
+/* Dropdown */
+.select-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.select-wrapper select {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 40px;
+}
+
+.select-wrapper svg {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    size: 16px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+
+select option {
+    font-weight: 600;
+    background-color: #fefefd;
+    color: #686663;
+    border: none;
+    outline: none;
+    border-radius: 12px;
+}
+
+select option:checked {
+    background-color: #fdefeb;
+    color: #e96035;
+}
+
+/* Date inputs */
+.date-inputs {
+    display: flex;
+    gap: 8px;
+}
+
+.date-inputs > * {
+    flex: 1;
+    min-width: 0;
+}

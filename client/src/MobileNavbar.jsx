@@ -8,7 +8,7 @@ import {
     PlusIcon
 } from '@phosphor-icons/react';
 
-function MobileNavbar() {
+function MobileNavbar({ onAddClick }) {
     const [activePage, setActivePage] = useState('home');
 
     const navItems = [
@@ -37,7 +37,10 @@ function MobileNavbar() {
                 })}
             </div>
 
-            <button className="btn btn-primary icon icon-xl">
+            <button
+                className="btn btn-primary icon icon-xl"
+                onClick={onAddClick}
+            >
                 <PlusIcon size={24} />
             </button>
         </nav>

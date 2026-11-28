@@ -68,7 +68,8 @@
 
   --font-xs: 10px;
   --font-sm: 12px;
-  --font-md: 16px;
+  --font-md: 14px;
+  --font-lg: 18px;
   --font-xl: 20px;
 
   font: 12px/145% var(--sans);

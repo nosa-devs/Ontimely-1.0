@@ -25,6 +25,25 @@ main {
   width: 100%;
 }
 
+input::placeholder,
+label,
+select::placeholder {
+  font-family: var(--font-secondary);
+}
+
+select option {
+  background: rgba(254, 254, 253, 0.85);
+  color: var(--neutral-900);
+  border: none;
+  outline: none;
+}
+
+label {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 h1,
 h2,
 h3 {
@@ -72,11 +91,14 @@ p {
 
 /* Buttons */
 .btn {
-  border-radius: 100%;
+  border-radius: 100px;
   border: none;
   display: flex;
+  align-items: center;
+  justify-content: center;
   margin: 0;
   outline: none;
+  font-weight: 700;
 }
 
 .btn-primary {
@@ -107,7 +129,7 @@ p {
 
 .btn-lg {
   font-size: var(--font-lg);
-  padding: 8px 4px;
+  padding: 24px 12px;
   gap: 4px;
 }
 
@@ -178,11 +200,9 @@ p {
   gap: 8px;
   width: calc(100% - 40px);
   max-width: 100%;
-  background: linear-gradient(
-  to bottom,
-  rgba(255, 255, 255, 0) 0%,
-  rgba(253, 247, 259, 1) 75%
-);
+  background: linear-gradient(to bottom,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(253, 247, 259, 1) 75%);
 }
 
 .mobile-nav-items {
@@ -214,10 +234,10 @@ p {
 }
 
 .mobile-nav-item.btn-secondary {
-    background: var(--black);
-    color: var(--neutral-400);
-    border-radius: 150px;
-  }
+  background: var(--black);
+  color: var(--neutral-400);
+  border-radius: 150px;
+}
 
 .mobile-nav-item span {
   font-size: 11px;
