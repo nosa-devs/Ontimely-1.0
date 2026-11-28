@@ -14,49 +14,54 @@ import NewAssignmentModal from './NewAssignmentModal.jsx';
 import AssignmentDetailsModal from './AssignmentDetailsModal.jsx';
 
 function App() {
-    const [activePage, setActivePage] = useState('home');
-    const [activeModal, setActiveModal] = useState(null);
-    const [assignmentData, setAssignmentData] = useState({});
+  const [activePage, setActivePage] = useState('home');
+  const [activeModal, setActiveModal] = useState(null);
+  const [assignmentData, setAssignmentData] = useState({});
 
-    return (
-        <div className="app">
-            <Header />
+  return (
+    <div className="app">
+      <Header />
 
-            <main>
-                <div className="stats-container">
-                    <StatsCard title="Year" value={300} />
-                    <StatsCard title="Completed" value={45} />
-                    <StatsCard title="Pending" value={12} />
-                </div>
-
-                <WeeklyChart />
-                <UpcomingDeadlines />
-            </main>
-
-            <MobileNavbar
-                activePage={activePage}
-                onNavigate={setActivePage}
-                onAddClick={() => setActiveModal('new-assignment')}
-            />
-
-            {activeModal === 'new-assignment' && (
-                <NewAssignmentModal
-                    onClose={() => setActiveModal(null)}
-                    onContinue={(data) => {
-                        setAssignmentData(data);
-                        setActiveModal('assignment-details');
-                    }}
-                />
-            )}
-
-            {activeModal === 'assignment-details' && (
-                <AssignmentDetailsModal
-                    onClose={() => setActiveModal(null)}
-                    assignmentData={assignmentData}
-                />
-            )}
+      <main>
+        <div className="stats-container">
+          <StatsCard title="Year" value={300} />
+          <StatsCard title="Completed" value={45} />
+          <StatsCard title="Pending" value={12} />
         </div>
-    );
+
+        <WeeklyChart />
+        <UpcomingDeadlines />
+      </main>
+
+      <MobileNavbar
+        activePage={activePage}
+        onNavigate={setActivePage}
+        onAddClick={() => setActiveModal('new-assignment')}
+      />
+
+      {activeModal === 'new-assignment' && (
+        <NewAssignmentModal
+          onClose={() => setActiveModal(null)}
+          onContinue={(data) => {
+            setAssignmentData(data);
+            setActiveModal('assignment-details');
+          }}
+        />
+      )}
+
+      {activeModal === 'assignment-details' && (
+        <AssignmentDetailsModal
+          onClose={() => setActiveModal(null)}
+          onBack={() => setActiveModal('new-assignment')}
+          assignmentData={assignmentData}
+          onSubmit={(data) => {
+            console.log('Complete assignment:', data);
+            setActiveModal(null);
+          }}
+        />
+      )}
+    </div>
+  );
 }
 
 export default App;

@@ -114,12 +114,22 @@ function AssignmentDetailsModal({ onClose, onBack, onSubmit, assignmentData }) {
                         </span>
                     </div>
 
-                    <button
-                        type="submit"
-                        className="btn btn-primary btn-lg modal-action"
-                    >
-                        Create assignment
-                    </button>
+                    <div className="modal-actions">
+                        <button
+                            type="button"
+                            className="btn btn-secondary btn-md"
+                            onClick={onBack}
+                        >
+                            Back
+                        </button>
+
+                        <button
+                            type="submit"
+                            className="btn btn-primary btn-md"
+                        >
+                            Create
+                        </button>
+                    </div>
                 </form>
             </section>
         </div>

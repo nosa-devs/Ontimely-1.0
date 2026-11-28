@@ -180,3 +180,13 @@ select option:checked {
     font-size: 12px;
     color: var(--neutral-800);
 }
+
+.modal-actions {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.modal-actions button {
+    flex: 1;
+}
