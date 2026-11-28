@@ -7,6 +7,7 @@ function AssignmentDetailsModal({ onClose, onBack, onSubmit, assignmentData }) {
         gradePercentage: '',
         hours: '',
         minutes: '',
+        period: 'AM',
         description: ''
     });
 
@@ -76,8 +77,9 @@ function AssignmentDetailsModal({ onClose, onBack, onSubmit, assignmentData }) {
                         <div className="date-inputs">
                             <input
                                 type="number"
-                                min="0"
-                                max="23"
+                                min="1"
+                                max="12"
+                                step="1"
                                 placeholder="Hours"
                                 aria-label="Due time hours"
                                 value={details.hours}
@@ -88,11 +90,36 @@ function AssignmentDetailsModal({ onClose, onBack, onSubmit, assignmentData }) {
                                 type="number"
                                 min="0"
                                 max="59"
+                                step="1"
                                 placeholder="Minutes"
                                 aria-label="Due time minutes"
                                 value={details.minutes}
                                 onChange={(e) => updateField('minutes', e.target.value)}
                             />
+
+                            <div className="ampm-selector">
+                                <label>
+                                    <input
+                                        type="radio"
+                                        name="ampm"
+                                        value="AM"
+                                        checked={details.period === 'AM'}
+                                        onChange={(e) => updateField('period', e.target.value)}
+                                    />
+                                    AM
+                                </label>
+
+                                <label>
+                                    <input
+                                        type="radio"
+                                        name="ampm"
+                                        value="PM"
+                                        checked={details.period === 'PM'}
+                                        onChange={(e) => updateField('period', e.target.value)}
+                                    />
+                                    PM
+                                </label>
+                            </div>
                         </div>
                     </div>
 
