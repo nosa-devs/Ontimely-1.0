@@ -181,7 +181,7 @@ p {
   background: linear-gradient(
   to bottom,
   rgba(255, 255, 255, 0) 0%,
-  rgba(255, 255, 255, 1) 75%
+  rgba(253, 247, 259, 1) 75%
 );
 }
 
@@ -190,12 +190,13 @@ p {
   align-items: center;
   justify-content: space-around;
   flex: 1;
-  padding: 8px 1px;
+  padding: 8px 8px;
   border-radius: 100px;
-  background: rgba(254, 254, 253, 0.9);
+  background: rgba(254, 254, 253, 0.8);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--neutral-400);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
 }
 
 .mobile-nav-item {
@@ -208,18 +209,19 @@ p {
   padding: 8px;
   border: none;
   border-radius: 100px;
-  background: transparent;
   cursor: pointer;
+  background-color: rgba(0, 0, 0, 0);
 }
+
+.mobile-nav-item.btn-secondary {
+    background: var(--black);
+    color: var(--neutral-400);
+    border-radius: 150px;
+  }
 
 .mobile-nav-item span {
   font-size: 11px;
   white-space: nowrap;
-}
-
-.mobile-navbar .btn {
-  flex-shrink: 0;
-  border-radius: 50%;
 }
 
 /* Cards */

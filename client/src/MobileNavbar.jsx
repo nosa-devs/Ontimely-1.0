@@ -1,4 +1,6 @@
 
+import { useState } from 'react';
+
 import {
     HouseIcon,
     CheckSquareOffsetIcon,
@@ -7,10 +9,12 @@ import {
 } from '@phosphor-icons/react';
 
 function MobileNavbar() {
+    const [activePage, setActivePage] = useState('home');
+
     const navItems = [
-        { label: 'Home', icon: HouseIcon },
-        { label: 'Assignments', icon: CheckSquareOffsetIcon },
-        { label: 'Calendar', icon: HourglassIcon }
+        { id: 'home', label: 'Home', icon: HouseIcon },
+        { id: 'assignments', label: 'Assignments', icon: CheckSquareOffsetIcon },
+        { id: 'calendar', label: 'Calendar', icon: HourglassIcon }
     ];
 
     return (
@@ -18,10 +22,15 @@ function MobileNavbar() {
             <div className="mobile-nav-items">
                 {navItems.map((item) => {
                     const Icon = item.icon;
+                    const isActive = activePage === item.id;
 
                     return (
-                        <button className="mobile-nav-item" key={item.label}>
-                            <Icon size={24} weight="regular" />
+                        <button
+                            className={`mobile-nav-item ${isActive ? 'btn-secondary' : ''}`}
+                            key={item.id}
+                            onClick={() => setActivePage(item.id)}
+                        >
+                            <Icon size={24} weight={isActive ? 'fill' : 'regular'} />
                             <span>{item.label}</span>
                         </button>
                     );
