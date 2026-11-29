@@ -1,6 +1,3 @@
-
-import { useState } from 'react';
-
 import {
     HouseIcon,
     CheckSquareOffsetIcon,
@@ -8,9 +5,7 @@ import {
     PlusIcon
 } from '@phosphor-icons/react';
 
-function MobileNavbar({ onAddClick }) {
-    const [activePage, setActivePage] = useState('home');
-
+function MobileNavbar({ activePage = 'home', onNavigate, onAddClick }) {
     const navItems = [
         { id: 'home', label: 'Home', icon: HouseIcon },
         { id: 'assignments', label: 'Assignments', icon: CheckSquareOffsetIcon },
@@ -26,9 +21,10 @@ function MobileNavbar({ onAddClick }) {
 
                     return (
                         <button
+                            type="button"
                             className={`mobile-nav-item ${isActive ? 'btn-secondary' : ''}`}
                             key={item.id}
-                            onClick={() => setActivePage(item.id)}
+                            onClick={() => onNavigate?.(item.id)}
                         >
                             <Icon size={24} weight={isActive ? 'fill' : 'regular'} />
                             <span>{item.label}</span>
@@ -38,6 +34,7 @@ function MobileNavbar({ onAddClick }) {
             </div>
 
             <button
+                type="button"
                 className="btn btn-primary icon icon-xl"
                 onClick={onAddClick}
             >

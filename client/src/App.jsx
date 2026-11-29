@@ -9,6 +9,8 @@ import Header from './Header.jsx';
 import StatsCard from './StatsCard.jsx';
 import WeeklyChart from './WeeklyChart.jsx';
 import UpcomingDeadlines from './UpcomingDeadlines.jsx';
+import Assignments from './Assignments.jsx';
+import Calendar from './Calendar.jsx';
 import MobileNavbar from './MobileNavbar.jsx';
 import NewAssignmentModal from './NewAssignmentModal.jsx';
 import AssignmentDetailsModal from './AssignmentDetailsModal.jsx';
@@ -99,18 +101,36 @@ function App() {
       <Header />
 
       <main>
-        <div className="stats-container">
-          <StatsCard title="Year" value={300} />
-          <StatsCard title="Completed" value={completedCount} />
-          <StatsCard title="Pending" value={upcomingAssignments.length} />
-        </div>
+        {activePage === 'home' && (
+          <>
+            <div className="stats-container">
+              <StatsCard title="Year" value={300} />
+              <StatsCard title="Completed" value={completedCount} />
+              <StatsCard title="Pending" value={upcomingAssignments.length} />
+            </div>
 
-        <WeeklyChart />
+            <WeeklyChart />
 
-        <UpcomingDeadlines
-          assignments={upcomingAssignments}
-          onSelectAssignment={setSelectedAssignmentId}
-        />
+            <UpcomingDeadlines
+              assignments={upcomingAssignments}
+              onSelectAssignment={setSelectedAssignmentId}
+            />
+          </>
+        )}
+
+        {activePage === 'assignments' && (
+          <Assignments
+            assignments={assignments}
+            onSelectAssignment={setSelectedAssignmentId}
+          />
+        )}
+
+        {activePage === 'calendar' && (
+          <Calendar
+            assignments={assignments}
+            onSelectAssignment={setSelectedAssignmentId}
+          />
+        )}
       </main>
 
       <MobileNavbar
