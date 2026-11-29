@@ -43,8 +43,17 @@ function formatDeadline(data) {
 }
 
 function getPriorityFromGrade(gradePercentage) {
+  if (
+    gradePercentage === '' ||
+    gradePercentage === null ||
+    gradePercentage === undefined
+  ) {
+    return null;
+  }
+
   const grade = Number(gradePercentage);
-  if (grade >= 30) return 'high';
+  if (!Number.isFinite(grade) || grade < 0) return null;
+  if (grade >= 25) return 'high';
   if (grade >= 15) return 'medium';
   return 'low';
 }

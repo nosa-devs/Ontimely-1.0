@@ -383,3 +383,13 @@ select option:checked {
   font-weight: 600;
 }
 
+.new-assignment-modal .filter-priority-bar {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+}

@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { XIcon, CaretDownIcon } from '@phosphor-icons/react';
 
 const PRIORITIES = [
-  { value: 'low', label: 'Low', segmentClass: 'is-low' },
-  { value: 'medium', label: 'Medium', segmentClass: 'is-medium' },
-  { value: 'high', label: 'High', segmentClass: 'is-high' }
+  { value: 'low', label: 'Low', variant: 'success' },
+  { value: 'medium', label: 'Medium', variant: 'accent' },
+  { value: 'high', label: 'High', variant: 'primary' }
 ];
 
 const COURSES = [
@@ -82,13 +82,16 @@ function FiltersModal({ isOpen, onClose, filters, onApply, onReset }) {
             <div className="priority-segments">
               {PRIORITIES.map((item) => {
                 const isSelected = draftFilters.priority === item.value;
+                const tone = isSelected ? '500' : '100';
+
                 return (
                   <button
                     key={item.value}
                     type="button"
                     aria-pressed={isSelected}
                     aria-label={`${item.label} priority`}
-                    className={`filter-priority-bar ${isSelected ? item.segmentClass : 'is-muted'}`}
+                    className={`filter-priority-bar ${isSelected ? 'is-selected' : 'is-unselected'}`}
+                    style={{ backgroundColor: `var(--${item.variant}-${tone})` }}
                     onClick={() => togglePriority(item.value)}
                   />
                 );

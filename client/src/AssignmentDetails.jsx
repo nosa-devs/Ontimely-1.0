@@ -2,10 +2,16 @@ import { ClockCountdownIcon } from '@phosphor-icons/react';
 
 const PRIORITY_LEVELS = ['low', 'medium', 'high'];
 
+const PRIORITY_VARIANT = {
+  low: 'success',
+  medium: 'accent',
+  high: 'primary'
+};
+
 function AssignmentDetails({ assignment, onClose, onComplete }) {
   if (!assignment) return null;
 
-  const activeIndex = PRIORITY_LEVELS.indexOf(assignment.priority);
+  const hasPriority = PRIORITY_LEVELS.includes(assignment.priority);
   const paragraphs = Array.isArray(assignment.description)
     ? assignment.description
     : assignment.description
@@ -30,26 +36,32 @@ function AssignmentDetails({ assignment, onClose, onComplete }) {
           </span>
         </div>
 
-        <div className="detail-section">
-          <span className="detail-label">Priority</span>
+        {hasPriority && (
+          <div className="detail-section">
+            <span className="detail-label">Priority</span>
 
-          <div className="priority-segments" aria-hidden="true">
-            {PRIORITY_LEVELS.map((level, index) => {
-              const isActive = index <= activeIndex && activeIndex !== -1;
-              return (
-                <div
-                  key={level}
-                  className={`priority-segment ${isActive ? `is-${assignment.priority}` : ''}`}
-                />
-              );
-            })}
-          </div>
+            <div className="priority-segments" aria-hidden="true">
+              {PRIORITY_LEVELS.map((level) => {
+                const variant = PRIORITY_VARIANT[level];
+                const isSelected = level === assignment.priority;
+                const tone = isSelected ? '500' : '100';
 
-          <div className="priority-bounds">
-            <span>Low</span>
-            <span>High</span>
+                return (
+                  <div
+                    key={level}
+                    className={`priority-segment ${isSelected ? 'is-selected' : ''}`}
+                    style={{ backgroundColor: `var(--${variant}-${tone})` }}
+                  />
+                );
+              })}
+            </div>
+
+            <div className="priority-bounds">
+              <span>Low</span>
+              <span>High</span>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="detail-section">
           <span className="detail-label">Description</span>
