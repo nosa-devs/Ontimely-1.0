@@ -3,16 +3,23 @@ import {
   ClockCountdownIcon,
   ArrowRightIcon,
   CheckCircleIcon,
-  SlidersHorizontalIcon
+  CaretDownIcon,
+  MagnifyingGlassIcon
 } from '@phosphor-icons/react';
 import FiltersModal from './FiltersModal.jsx';
-
+import './styles/modal.css';
+import './styles/index.css';
 function normalizeCourse(value = '') {
   return value.replace(/\s+/g, '').toLowerCase();
 }
 
+function normalizePriority(value = '') {
+  return value.trim().toLowerCase();
+}
+
 function Assignments({ assignments = [], onSelectAssignment }) {
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'pending' | 'completed'
+  const [searchQuery, setSearchQuery] = useState('');
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [modalFilters, setModalFilters] = useState({
     priority: '',
@@ -26,44 +33,71 @@ function Assignments({ assignments = [], onSelectAssignment }) {
   const filteredAssignments = assignments.filter((item) => {
     if (statusFilter === 'pending' && item.completed) return false;
     if (statusFilter === 'completed' && !item.completed) return false;
-    if (modalFilters.priority && item.priority !== modalFilters.priority) {
+
+    const query = searchQuery.trim().toLowerCase();
+    if (query) {
+      const matchesTitle = (item.title || '').toLowerCase().includes(query);
+      const matchesCourse = (item.course || '').toLowerCase().includes(query);
+      if (!matchesTitle && !matchesCourse) return false;
+    }
+
+    if (
+      modalFilters.priority &&
+      normalizePriority(item.priority) !== normalizePriority(modalFilters.priority)
+    ) {
       return false;
     }
+
     if (
       modalFilters.course &&
       normalizeCourse(item.course) !== normalizeCourse(modalFilters.course)
     ) {
       return false;
     }
+
     return true;
   });
 
   return (
     <section className="assignments-section">
-      <div className="detail-header">
-        <h2>Assignments</h2>
+      <div className="search-bar form-input">
+        <MagnifyingGlassIcon size={16} aria-hidden="true" />
+
+        <input
+          type="search"
+          className="search-input"
+          placeholder="Search assignments"
+          aria-label="Search assignments"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
 
         <button
           type="button"
-          className={`btn icon icon-md ${hasActiveModalFilters ? 'btn-primary' : 'btn-secondary'}`}
+          className={`filter-trigger ${hasActiveModalFilters ? 'is-active' : ''}`}
           aria-label="Filter assignments"
           onClick={() => setIsFiltersOpen(true)}
         >
-          <SlidersHorizontalIcon size={16} />
+          <span>Filters</span>
+          <CaretDownIcon size={14} aria-hidden="true" />
         </button>
       </div>
 
       <div className="modal-actions">
-        {['all', 'pending', 'completed'].map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            className={`btn btn-sm ${statusFilter === tab ? 'btn-secondary' : 'btn-outline'}`}
-            onClick={() => setStatusFilter(tab)}
-          >
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
-          </button>
-        ))}
+        {['all', 'pending', 'completed'].map((tab) => {
+          const isActive = statusFilter === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              className={`btn btn-sm ${isActive ? 'btn-secondary' : 'btn-outline'}`}
+              style={{ fontWeight: isActive ? 700 : 400 }}
+              onClick={() => setStatusFilter(tab)}
+            >
+              {tab.charAt(0).toUpperCase() + tab.slice(1)}
+            </button>
+          );
+        })}
       </div>
 
       <div className="assignments">
