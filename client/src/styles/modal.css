@@ -331,7 +331,7 @@ select option:checked {
   gap: 8px;
   width: 100%;
   box-sizing: border-box;
-  padding: 12px;
+  padding: 8px 12px;
   border: 1px solid var(--neutral-600);
   border-radius: 100px;
   background: var(--neutral-50);
@@ -382,3 +382,4 @@ select option:checked {
   color: var(--neutral-900);
   font-weight: 600;
 }
+

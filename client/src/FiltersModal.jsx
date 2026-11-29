@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
-import { XIcon } from '@phosphor-icons/react';
+import { XIcon, CaretDownIcon } from '@phosphor-icons/react';
 
 const PRIORITIES = [
-  { value: '', label: 'All Priorities' },
-  { value: 'high', label: 'High' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'low', label: 'Low' }
+  { value: 'low', label: 'Low', segmentClass: 'is-low' },
+  { value: 'medium', label: 'Medium', segmentClass: 'is-medium' },
+  { value: 'high', label: 'High', segmentClass: 'is-high' }
 ];
 
 const COURSES = [
   { value: '', label: 'All Courses' },
-  { value: 'MAT101', label: 'MAT101' },
-  { value: 'PSY101', label: 'PSY101' },
-  { value: 'CSC101', label: 'CSC101' }
+  { value: 'MAT 101', label: 'MAT 101' },
+  { value: 'PSY 101', label: 'PSY 101' },
+  { value: 'CSC 101', label: 'CSC 101' }
 ];
 
 function FiltersModal({ isOpen, onClose, filters, onApply, onReset }) {
@@ -32,6 +31,13 @@ function FiltersModal({ isOpen, onClose, filters, onApply, onReset }) {
 
   if (!isOpen) return null;
 
+  const togglePriority = (value) => {
+    setDraftFilters((prev) => ({
+      ...prev,
+      priority: prev.priority === value ? '' : value
+    }));
+  };
+
   const handleSubmit = (event) => {
     event.preventDefault();
     onApply?.(draftFilters);
@@ -47,76 +53,89 @@ function FiltersModal({ isOpen, onClose, filters, onApply, onReset }) {
 
   return (
     <div
-      className="modal-backdrop"
+      className="new-assignment-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="Filter assignments"
+      aria-label="Filters"
       onClick={onClose}
     >
-      <div className="modal" onClick={(event) => event.stopPropagation()}>
+      <div
+        className="new-assignment-modal"
+        onClick={(event) => event.stopPropagation()}
+      >
         <div className="modal-header">
-          <h3>Filter Assignments</h3>
+          <h2>Filters</h2>
           <button
             type="button"
-            className="btn btn-secondary icon icon-sm"
+            className="modal-close"
             aria-label="Close filters"
             onClick={onClose}
           >
-            <XIcon size={16} />
+            <XIcon size={24} />
           </button>
         </div>
 
-        <form className="modal-body" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="filter-priority">Priority</label>
-            <select
-              id="filter-priority"
-              value={draftFilters.priority}
-              onChange={(event) =>
-                setDraftFilters((prev) => ({
-                  ...prev,
-                  priority: event.target.value
-                }))
-              }
-            >
-              {PRIORITIES.map((option) => (
-                <option key={option.value || 'all'} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+        <form className="assignment-form" onSubmit={handleSubmit}>
+          <div className="form-field">
+            <span className="detail-label">Priority</span>
+
+            <div className="priority-segments">
+              {PRIORITIES.map((item) => {
+                const isSelected = draftFilters.priority === item.value;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    aria-pressed={isSelected}
+                    aria-label={`${item.label} priority`}
+                    className={`filter-priority-bar ${isSelected ? item.segmentClass : 'is-muted'}`}
+                    onClick={() => togglePriority(item.value)}
+                  />
+                );
+              })}
+            </div>
+
+            <div className="priority-bounds">
+              <span>Low</span>
+              <span>High</span>
+            </div>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="filter-course">Course</label>
-            <select
-              id="filter-course"
-              value={draftFilters.course}
-              onChange={(event) =>
-                setDraftFilters((prev) => ({
-                  ...prev,
-                  course: event.target.value
-                }))
-              }
-            >
-              {COURSES.map((option) => (
-                <option key={option.value || 'all'} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+          <div className="form-field">
+            <label htmlFor="filter-course" className="detail-label">
+              Course
+            </label>
+            <div className="select-wrapper">
+              <select
+                id="filter-course"
+                value={draftFilters.course}
+                onChange={(event) =>
+                  setDraftFilters((prev) => ({
+                    ...prev,
+                    course: event.target.value
+                  }))
+                }
+              >
+                {COURSES.map((option) => (
+                  <option key={option.value || 'all'} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <CaretDownIcon size={16} aria-hidden="true" />
+            </div>
           </div>
 
           <div className="modal-actions">
             <button
               type="button"
-              className="btn btn-ghost btn-secondary"
+              className="btn btn-ghost btn-secondary btn-md"
               onClick={handleReset}
             >
               Reset
             </button>
-            <button type="submit" className="btn btn-primary">
-              Apply Filters
+            <button type="submit" className="btn btn-primary btn-md">
+              Complete
             </button>
           </div>
         </form>
