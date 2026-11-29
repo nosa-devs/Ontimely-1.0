@@ -225,3 +225,100 @@ select option:checked {
     background: #000;
     border: 1.5px solid #000;
 }
+
+/* Detail Modal */
+.detail-modal {
+  gap: 20px;
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.deadline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 100px;
+  background-color: var(--black);
+  color: var(--neutral-50);
+  font-family: var(--font-secondary);
+  font-size: var(--font-sm);
+  white-space: nowrap;
+}
+
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-label {
+  text-align: left;
+  font-family: var(--font-secondary);
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--black);
+}
+
+.priority-segments {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.priority-segment {
+  flex: 1;
+  height: 6px;
+  border-radius: 100px;
+  background-color: var(--accent-200);
+}
+
+.priority-segment:last-child {
+  background-color: var(--primary-100);
+}
+
+.priority-segment.is-low {
+  background-color: var(--success-500);
+}
+
+.priority-segment.is-medium {
+  background-color: var(--accent-600);
+}
+
+.priority-segment.is-high {
+  background-color: var(--primary-500);
+}
+
+.priority-bounds {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-secondary);
+  font-size: var(--font-sm);
+  color: var(--neutral-800);
+}
+
+.detail-description-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background-color: var(--neutral-50);
+  text-align: left;
+}
+
+.detail-description-card p {
+  font-size: var(--font-md);
+  line-height: 1.5;
+  color: var(--black);
+}
+
+.detail-complete-btn {
+  width: 100%;
+}

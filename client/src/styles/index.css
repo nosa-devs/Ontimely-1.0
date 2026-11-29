@@ -350,6 +350,7 @@ p {
 
 .assignment-title {
   margin: 0;
+  text-align: left;
 }
 
 .assignment-deadline {

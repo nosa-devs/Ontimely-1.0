@@ -72,7 +72,7 @@
   --font-lg: 18px;
   --font-xl: 20px;
 
-  font: 12px/145% var(--sans);
+  font: 12px/145% var(--font-primary);
   letter-spacing: -3%;
   color: var(--black);
   font-synthesis: none;
