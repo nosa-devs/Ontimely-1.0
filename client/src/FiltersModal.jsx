@@ -132,7 +132,7 @@ function FiltersModal({ isOpen, onClose, filters, onApply, onReset }) {
           <div className="modal-actions">
             <button
               type="button"
-              className="btn btn-ghost btn-secondary btn-md"
+              className="btn btn-ghost btn-md"
               onClick={handleReset}
             >
               Reset

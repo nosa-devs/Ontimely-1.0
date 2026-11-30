@@ -1,14 +1,67 @@
-
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { XIcon, CaretDownIcon } from '@phosphor-icons/react';
 
-function NewAssignmentModal({ onClose, onContinue }) {
+const MONTHS = [
+    'January', 'February', 'March',
+    'April', 'May', 'June',
+    'July', 'August', 'September',
+    'October', 'November', 'December'
+];
+
+const ABBR_TO_MONTH = {
+    Jan: 'January',
+    Feb: 'February',
+    Mar: 'March',
+    Apr: 'April',
+    May: 'May',
+    Jun: 'June',
+    Jul: 'July',
+    Aug: 'August',
+    Sep: 'September',
+    Oct: 'October',
+    Nov: 'November',
+    Dec: 'December'
+};
+
+function parseDeadlineParts(deadline) {
+    if (!deadline || typeof deadline !== 'string') return { month: '', date: '' };
+    const match = deadline.trim().match(/^([A-Za-z]+)\s+(\d{1,2})/);
+    if (!match) return { month: '', date: '' };
+
+    const rawMonth = match[1];
+    const resolvedMonth =
+        ABBR_TO_MONTH[rawMonth] ||
+        MONTHS.find((m) => m.toLowerCase() === rawMonth.toLowerCase()) ||
+        '';
+
+    return {
+        month: resolvedMonth,
+        date: String(Number(match[2]))
+    };
+}
+
+function NewAssignmentModal({
+    onClose,
+    onContinue,
+    initialData = {},
+    headerTitle = 'New assignment'
+}) {
     const [formData, setFormData] = useState({
         title: '',
         course: '',
         month: '',
         date: ''
     });
+
+    useEffect(() => {
+        const parsed = parseDeadlineParts(initialData?.deadline);
+        setFormData({
+            title: initialData?.title ?? '',
+            course: initialData?.course ?? '',
+            month: initialData?.month ?? parsed.month,
+            date: initialData?.date ?? parsed.date
+        });
+    }, [initialData]);
 
     const updateField = (field, value) => {
         setFormData((prev) => ({
@@ -22,13 +75,6 @@ function NewAssignmentModal({ onClose, onContinue }) {
         onContinue?.(formData);
     };
 
-    const months = [
-        'January', 'February', 'March',
-        'April', 'May', 'June',
-        'July', 'August', 'September',
-        'October', 'November', 'December'
-    ];
-
     return (
         <div className="new-assignment-overlay" onClick={onClose}>
             <section
@@ -38,15 +84,13 @@ function NewAssignmentModal({ onClose, onContinue }) {
                 aria-labelledby="assignment-modal-title"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Progress indicators */}
                 <div className="modal-progress">
                     <div className="progress-indicator active"></div>
                     <div className="progress-indicator"></div>
                 </div>
 
-                {/* Header */}
                 <div className="modal-header">
-                    <h2 id="assignment-modal-title">New assignment</h2>
+                    <h2 id="assignment-modal-title">{headerTitle}</h2>
 
                     <button
                         type="button"
@@ -58,7 +102,6 @@ function NewAssignmentModal({ onClose, onContinue }) {
                     </button>
                 </div>
 
-                {/* Form */}
                 <form className="assignment-form" onSubmit={handleSubmit}>
                     <div className="form-field">
                         <label htmlFor="assignment-title">
@@ -114,7 +157,7 @@ function NewAssignmentModal({ onClose, onContinue }) {
                                         November
                                     </option>
 
-                                    {months.map((month) => (
+                                    {MONTHS.map((month) => (
                                         <option key={month} value={month}>
                                             {month}
                                         </option>

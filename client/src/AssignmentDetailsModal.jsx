@@ -1,8 +1,24 @@
-
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { XIcon } from '@phosphor-icons/react';
 
-function AssignmentDetailsModal({ onClose, onBack, onSubmit, assignmentData }) {
+function parseTimeFromDeadline(deadline) {
+    if (!deadline || typeof deadline !== 'string') return null;
+    const match = deadline.match(/(\d{1,2}):(\d{2})\s*(am|pm)/i);
+    if (!match) return null;
+    return {
+        hours: String(Number(match[1])),
+        minutes: String(Number(match[2])),
+        period: match[3].toUpperCase()
+    };
+}
+
+function AssignmentDetailsModal({
+    onClose,
+    onBack,
+    onSubmit,
+    assignmentData = {},
+    headerTitle = 'New assignment'
+}) {
     const [details, setDetails] = useState({
         gradePercentage: '',
         hours: '',
@@ -10,6 +26,22 @@ function AssignmentDetailsModal({ onClose, onBack, onSubmit, assignmentData }) {
         period: 'AM',
         description: ''
     });
+
+    useEffect(() => {
+        const parsedTime = parseTimeFromDeadline(assignmentData?.deadline);
+        const descriptionText = Array.isArray(assignmentData?.description)
+            ? assignmentData.description.join('\n\n')
+            : assignmentData?.description || '';
+
+        setDetails({
+            gradePercentage: assignmentData?.gradePercentage ?? '',
+            hours: assignmentData?.hours ?? parsedTime?.hours ?? '',
+            minutes: assignmentData?.minutes ?? parsedTime?.minutes ?? '',
+            period: assignmentData?.period ?? parsedTime?.period ?? 'AM',
+            description:
+                descriptionText === 'No description provided.' ? '' : descriptionText
+        });
+    }, [assignmentData]);
 
     const updateField = (field, value) => {
         setDetails((prev) => ({
@@ -27,6 +59,8 @@ function AssignmentDetailsModal({ onClose, onBack, onSubmit, assignmentData }) {
         });
     };
 
+    const isEditing = headerTitle.toLowerCase().includes('edit');
+
     return (
         <div className="new-assignment-overlay" onClick={onClose}>
             <section
@@ -42,7 +76,7 @@ function AssignmentDetailsModal({ onClose, onBack, onSubmit, assignmentData }) {
                 </div>
 
                 <div className="modal-header">
-                    <h2 id="assignment-details-title">New assignment</h2>
+                    <h2 id="assignment-details-title">{headerTitle}</h2>
 
                     <button
                         type="button"
@@ -154,7 +188,7 @@ function AssignmentDetailsModal({ onClose, onBack, onSubmit, assignmentData }) {
                             type="submit"
                             className="btn btn-primary btn-md"
                         >
-                            Create
+                            {isEditing ? 'Save' : 'Create'}
                         </button>
                     </div>
                 </form>
