@@ -19,7 +19,7 @@ import WelcomeScreen from './WelcomeScreen.jsx';
 import SignUpScreen from './SignUpScreen.jsx';
 import SignIn from './SignIn.jsx';
 import ForgotPassword from './ForgotPassword.jsx';
-import ConfirmCode from './confirmcode.jsx';
+import ConfirmCode from './ConfirmCode.jsx';
 
 const MONTH_ABBR = {
   January: 'Jan',
