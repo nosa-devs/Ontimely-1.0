@@ -17,6 +17,7 @@ import AssignmentDetailsModal from './AssignmentDetailsModal.jsx';
 import AssignmentDetails from './AssignmentDetails.jsx';
 import WelcomeScreen from './WelcomeScreen.jsx';
 import SignUpScreen from './SignUpScreen.jsx';
+import SignIn from './SignIn.jsx';
 
 const MONTH_ABBR = {
   January: 'Jan',
@@ -84,6 +85,16 @@ function App() {
         onBackToWelcome={() => setAuthStep('welcome')}
         onSwitchToSignIn={() => setAuthStep('signin')}
         onSignUpSuccess={() => setAuthStep('app')}
+      />
+    );
+  }
+
+  if (authStep === 'signin') {
+    return (
+      <SignIn
+        onBackToWelcome={() => setAuthStep('welcome')}
+        onSwitchToSignUp={() => setAuthStep('signup')}
+        onSignInSuccess={() => setAuthStep('app')}
       />
     );
   }

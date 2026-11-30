@@ -560,7 +560,6 @@ p {
   height: 100dvh;
   max-height: 100dvh;
   overflow: hidden;
-  padding: 24px 20px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -607,7 +606,6 @@ p {
 
 /* Sign Up */
 .app.auth-app {
-  padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: center;

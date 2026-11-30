@@ -1,6 +1,6 @@
 function WelcomeScreen({ onGetStarted, onSignIn }) {
   return (
-    <div className=".app welcome-app">
+    <div className="app welcome-app">
       <div className="welcome-body">
         <span className="welcome-badge">Ontimely</span>
         <h1>Stay ahead of every deadline.</h1>
