@@ -1,22 +1,29 @@
-import { ClockCountdownIcon } from '@phosphor-icons/react';
+import { ClockCountdownIcon, TrashIcon, XIcon } from '@phosphor-icons/react';
 
-const PRIORITY_LEVELS = ['low', 'medium', 'high'];
+const PRIORITY_ITEMS = [
+  { value: 'low', label: 'Low', variant: 'success' },
+  { value: 'medium', label: 'Medium', variant: 'accent' },
+  { value: 'high', label: 'High', variant: 'primary' }
+];
 
-const PRIORITY_VARIANT = {
-  low: 'success',
-  medium: 'accent',
-  high: 'primary'
-};
-
-function AssignmentDetails({ assignment, onClose, onComplete }) {
+function AssignmentDetails({
+  assignment,
+  onClose,
+  onEdit,
+  onComplete
+}) {
   if (!assignment) return null;
 
-  const hasPriority = PRIORITY_LEVELS.includes(assignment.priority);
+  const currentPriority = assignment.priority
+    ? String(assignment.priority).trim().toLowerCase()
+    : '';
+  const hasPriority = PRIORITY_ITEMS.some((item) => item.value === currentPriority);
+
   const paragraphs = Array.isArray(assignment.description)
     ? assignment.description
     : assignment.description
       ? [assignment.description]
-      : [];
+      : ['No description provided.'];
 
   return (
     <div className="new-assignment-overlay" onClick={onClose}>
@@ -27,13 +34,37 @@ function AssignmentDetails({ assignment, onClose, onComplete }) {
         aria-labelledby="detail-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="detail-header">
-          <h2 id="detail-modal-title">{assignment.title}</h2>
+        <div className="detail-header-stack">
+          <div className="detail-title-row">
+            <h2 id="detail-modal-title" style={{ textAlign: 'left' }}>
+              {assignment.title}
+            </h2>
 
-          <span className="deadline-pill">
-            <ClockCountdownIcon size={14} />
-            <span>{assignment.deadline}</span>
-          </span>
+            <button
+              type="button"
+              className="modal-close"
+              aria-label="Close details"
+              onClick={onClose}
+            >
+              <XIcon size={22} />
+            </button>
+          </div>
+
+          <div className="detail-meta-row">
+            <span className="btn btn-sm btn-ghost">
+              <ClockCountdownIcon size={14} />
+              <span>{assignment.deadline}</span>
+            </span>
+
+            <button
+              type="button"
+              className="btn btn-sm icon icon-md btn-secondary"
+              aria-label="Delete assignment"
+              onClick={() => {}}
+            >
+              <TrashIcon size={16} />
+            </button>
+          </div>
         </div>
 
         {hasPriority && (
@@ -41,16 +72,15 @@ function AssignmentDetails({ assignment, onClose, onComplete }) {
             <span className="detail-label">Priority</span>
 
             <div className="priority-segments" aria-hidden="true">
-              {PRIORITY_LEVELS.map((level) => {
-                const variant = PRIORITY_VARIANT[level];
-                const isSelected = level === assignment.priority;
+              {PRIORITY_ITEMS.map((item) => {
+                const isSelected = item.value === currentPriority;
                 const tone = isSelected ? '500' : '100';
 
                 return (
                   <div
-                    key={level}
-                    className={`priority-segment ${isSelected ? 'is-selected' : ''}`}
-                    style={{ backgroundColor: `var(--${variant}-${tone})` }}
+                    key={item.value}
+                    className="priority-segment"
+                    style={{ backgroundColor: `var(--${item.variant}-${tone})` }}
                   />
                 );
               })}
@@ -73,13 +103,23 @@ function AssignmentDetails({ assignment, onClose, onComplete }) {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-primary btn-md detail-complete-btn"
-          onClick={() => onComplete?.(assignment.id)}
-        >
-          {assignment.completed ? 'Completed' : 'Complete'}
-        </button>
+        <div className="detail-footer-actions">
+          <button
+            type="button"
+            className="btn btn-md"
+            onClick={() => onEdit?.(assignment)}
+          >
+            Edit
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-primary btn-md detail-complete-btn"
+            onClick={() => onComplete?.(assignment.id)}
+          >
+            {assignment.completed ? 'Completed' : 'Complete'}
+          </button>
+        </div>
       </section>
     </div>
   );

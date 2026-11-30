@@ -15,6 +15,7 @@ import MobileNavbar from './MobileNavbar.jsx';
 import NewAssignmentModal from './NewAssignmentModal.jsx';
 import AssignmentDetailsModal from './AssignmentDetailsModal.jsx';
 import AssignmentDetails from './AssignmentDetails.jsx';
+import WelcomeScreen from './WelcomeScreen.jsx';
 
 const MONTH_ABBR = {
   January: 'Jan',
@@ -59,11 +60,22 @@ function getPriorityFromGrade(gradePercentage) {
 }
 
 function App() {
+  const [authStep, setAuthStep] = useState('welcome');
   const [activePage, setActivePage] = useState('home');
   const [activeModal, setActiveModal] = useState(null);
   const [assignmentData, setAssignmentData] = useState({});
+  const [editingAssignmentId, setEditingAssignmentId] = useState(null);
   const [assignments, setAssignments] = useState(initialAssignments);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
+
+  if (authStep === 'welcome') {
+    return (
+      <WelcomeScreen
+        onGetStarted={() => setAuthStep('signup')}
+        onSignIn={() => setAuthStep('signin')}
+      />
+    );
+  }
 
   const selectedAssignment =
     assignments.find((item) => item.id === selectedAssignmentId) ?? null;
@@ -76,19 +88,73 @@ function App() {
   const handleCloseCreateModal = () => {
     setActiveModal(null);
     setAssignmentData({});
+    setEditingAssignmentId(null);
   };
 
-  const handleCreateAssignment = (data) => {
+  const handleStartEditAssignment = (assignment) => {
+    const descriptionText = Array.isArray(assignment.description)
+      ? assignment.description.join('\n\n')
+      : assignment.description || '';
+
+    setEditingAssignmentId(assignment.id);
+    setSelectedAssignmentId(null);
+    setAssignmentData({
+      title: assignment.title || '',
+      course: assignment.course || '',
+      deadline: assignment.deadline || '',
+      description:
+        descriptionText === 'No description provided.' ? '' : descriptionText,
+      priority: assignment.priority ?? null
+    });
+    setActiveModal('new-assignment');
+  };
+
+  const handleSaveAssignment = (data) => {
+    const mergedData = { ...assignmentData, ...data };
+    const nextPriority =
+      mergedData.gradePercentage !== undefined &&
+      mergedData.gradePercentage !== ''
+        ? getPriorityFromGrade(mergedData.gradePercentage)
+        : (mergedData.priority ?? null);
+
+    const nextDeadline =
+      mergedData.month || mergedData.date || mergedData.hours
+        ? formatDeadline(mergedData)
+        : mergedData.deadline || 'No due date';
+
+    const nextDescription = mergedData.description
+      ? [mergedData.description]
+      : ['No description provided.'];
+
+    if (editingAssignmentId !== null) {
+      setAssignments((prev) =>
+        prev.map((item) =>
+          item.id === editingAssignmentId
+            ? {
+                ...item,
+                title: mergedData.title ?? item.title,
+                course: mergedData.course ?? item.course,
+                deadline: nextDeadline,
+                priority: nextPriority,
+                description: nextDescription
+              }
+            : item
+        )
+      );
+      setEditingAssignmentId(null);
+      setAssignmentData({});
+      setActiveModal(null);
+      return;
+    }
+
     const newAssignment = {
       id: Date.now(),
-      title: data.title,
-      course: data.course,
-      deadline: formatDeadline(data),
-      priority: getPriorityFromGrade(data.gradePercentage),
+      title: mergedData.title,
+      course: mergedData.course,
+      deadline: nextDeadline,
+      priority: nextPriority,
       completed: false,
-      description: data.description
-        ? [data.description]
-        : ['No description provided.']
+      description: nextDescription
     };
 
     setAssignments((prev) => [newAssignment, ...prev]);
@@ -104,6 +170,8 @@ function App() {
     );
     setSelectedAssignmentId(null);
   };
+
+  const isEditing = editingAssignmentId !== null;
 
   return (
     <div className="app">
@@ -145,14 +213,20 @@ function App() {
       <MobileNavbar
         activePage={activePage}
         onNavigate={setActivePage}
-        onAddClick={() => setActiveModal('new-assignment')}
+        onAddClick={() => {
+          setEditingAssignmentId(null);
+          setAssignmentData({});
+          setActiveModal('new-assignment');
+        }}
       />
 
       {activeModal === 'new-assignment' && (
         <NewAssignmentModal
           onClose={handleCloseCreateModal}
+          initialData={assignmentData}
+          headerTitle={isEditing ? 'Edit assignment' : undefined}
           onContinue={(data) => {
-            setAssignmentData(data);
+            setAssignmentData((prev) => ({ ...prev, ...data }));
             setActiveModal('assignment-details');
           }}
         />
@@ -163,13 +237,15 @@ function App() {
           onClose={handleCloseCreateModal}
           onBack={() => setActiveModal('new-assignment')}
           assignmentData={assignmentData}
-          onSubmit={handleCreateAssignment}
+          headerTitle={isEditing ? 'Edit assignment' : undefined}
+          onSubmit={handleSaveAssignment}
         />
       )}
 
       <AssignmentDetails
         assignment={selectedAssignment}
         onClose={() => setSelectedAssignmentId(null)}
+        onEdit={handleStartEditAssignment}
         onComplete={handleCompleteAssignment}
       />
     </div>
