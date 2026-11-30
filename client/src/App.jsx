@@ -19,6 +19,7 @@ import WelcomeScreen from './WelcomeScreen.jsx';
 import SignUpScreen from './SignUpScreen.jsx';
 import SignIn from './SignIn.jsx';
 import ForgotPassword from './ForgotPassword.jsx';
+import ConfirmCode from './confirmcode.jsx';
 
 const MONTH_ABBR = {
   January: 'Jan',
@@ -64,6 +65,7 @@ function getPriorityFromGrade(gradePercentage) {
 
 function App() {
   const [authStep, setAuthStep] = useState('welcome');
+  const [resetEmail, setResetEmail] = useState('');
   const [activePage, setActivePage] = useState('home');
   const [activeModal, setActiveModal] = useState(null);
   const [assignmentData, setAssignmentData] = useState({});
@@ -105,7 +107,20 @@ function App() {
     return (
       <ForgotPassword
         onBackToSignIn={() => setAuthStep('signin')}
-        onCodeSent={() => setAuthStep('signin')}
+        onCodeSent={({ email }) => {
+          setResetEmail(email);
+          setAuthStep('confirm-code');
+        }}
+      />
+    );
+  }
+
+  if (authStep === 'confirm-code') {
+    return (
+      <ConfirmCode
+        email={resetEmail}
+        onBackToForgotPassword={() => setAuthStep('forgot-password')}
+        onCodeConfirmed={() => setAuthStep('signin')}
       />
     );
   }
