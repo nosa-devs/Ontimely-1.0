@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import './styles/variables.css';
 import './styles/index.css';
 import './styles/modal.css';
 
+import { useAuth } from './context/AuthContext.jsx';
+import { supabase } from './lib/supabase';
 import { initialAssignments } from './data/assignments.js';
 import Header from './Header.jsx';
 import StatsCard from './StatsCard.jsx';
@@ -64,7 +66,19 @@ function getPriorityFromGrade(gradePercentage) {
   return 'low';
 }
 
+function normalizeDescription(description) {
+  if (Array.isArray(description)) {
+    return description.length > 0 ? description : ['No description provided.'];
+  }
+  if (typeof description === 'string' && description.trim()) {
+    return [description];
+  }
+  return ['No description provided.'];
+}
+
 function App() {
+  const { session, user, loading, signOut } = useAuth();
+
   const [authStep, setAuthStep] = useState('welcome');
   const [resetEmail, setResetEmail] = useState('');
   const [activePage, setActivePage] = useState('home');
@@ -74,64 +88,110 @@ function App() {
   const [assignments, setAssignments] = useState(initialAssignments);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
 
-  if (authStep === 'welcome') {
+  const fetchAssignments = useCallback(async () => {
+    if (!user?.id) return;
+
+    const { data, error } = await supabase
+      .from('assignments')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('id', { ascending: false });
+
+    if (!error && Array.isArray(data)) {
+      setAssignments(
+        data.map((row) => ({
+          ...row,
+          description: normalizeDescription(row.description)
+        }))
+      );
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (loading) return;
+
+    if (session && user) {
+      setAuthStep('app');
+      fetchAssignments();
+    } else if (
+      authStep !== 'forgot-password' &&
+      authStep !== 'confirm-code' &&
+      authStep !== 'new-password' &&
+      authStep !== 'signin' &&
+      authStep !== 'signup'
+    ) {
+      setAuthStep('welcome');
+    }
+  }, [loading, session, user, authStep, fetchAssignments]);
+
+  if (loading) {
+    return (
+      <div className="app auth-app">
+        <div className="auth-top">
+          <p>Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!session || !user) {
+    if (authStep === 'signup') {
+      return (
+        <SignUpScreen
+          onBackToWelcome={() => setAuthStep('welcome')}
+          onSwitchToSignIn={() => setAuthStep('signin')}
+          onSignUpSuccess={() => setAuthStep('app')}
+        />
+      );
+    }
+
+    if (authStep === 'signin') {
+      return (
+        <SignIn
+          onBackToWelcome={() => setAuthStep('welcome')}
+          onSwitchToSignUp={() => setAuthStep('signup')}
+          onSignInSuccess={() => setAuthStep('app')}
+          onForgotPassword={() => setAuthStep('forgot-password')}
+        />
+      );
+    }
+
+    if (authStep === 'forgot-password') {
+      return (
+        <ForgotPassword
+          onBackToSignIn={() => setAuthStep('signin')}
+          onCodeSent={({ email }) => {
+            setResetEmail(email);
+            setAuthStep('confirm-code');
+          }}
+        />
+      );
+    }
+
+    if (authStep === 'confirm-code') {
+      return (
+        <ConfirmCode
+          email={resetEmail}
+          onBackToForgotPassword={() => setAuthStep('forgot-password')}
+          onCodeConfirmed={() => setAuthStep('new-password')}
+        />
+      );
+    }
+
+    if (authStep === 'new-password') {
+      return (
+        <NewPassword
+          email={resetEmail}
+          onBackToConfirmCode={() => setAuthStep('confirm-code')}
+          onPasswordResetSuccess={() => setAuthStep('signin')}
+        />
+      );
+    }
+
     return (
       <WelcomeScreen
         onGetStarted={() => setAuthStep('signup')}
         onSignIn={() => setAuthStep('signin')}
-      />
-    );
-  }
-
-  if (authStep === 'signup') {
-    return (
-      <SignUpScreen
-        onBackToWelcome={() => setAuthStep('welcome')}
-        onSwitchToSignIn={() => setAuthStep('signin')}
-        onSignUpSuccess={() => setAuthStep('app')}
-      />
-    );
-  }
-
-  if (authStep === 'signin') {
-    return (
-      <SignIn
-        onBackToWelcome={() => setAuthStep('welcome')}
-        onSwitchToSignUp={() => setAuthStep('signup')}
-        onSignInSuccess={() => setAuthStep('app')}
-        onForgotPassword={() => setAuthStep('forgot-password')}
-      />
-    );
-  }
-
-  if (authStep === 'forgot-password') {
-    return (
-      <ForgotPassword
-        onBackToSignIn={() => setAuthStep('signin')}
-        onCodeSent={({ email }) => {
-          setResetEmail(email);
-          setAuthStep('confirm-code');
-        }}
-      />
-    );
-  }
-
-  if (authStep === 'confirm-code') {
-    return (
-      <ConfirmCode
-        email={resetEmail}
-        onBackToForgotPassword={() => setAuthStep('forgot-password')}
-        onCodeConfirmed={() => setAuthStep('new-password')}
-      />
-    );
-  }
-
-  if (authStep === 'new-password') {
-    return (
-      <NewPassword
-        email={resetEmail}
-        onBackToConfirmCode={() => setAuthStep('confirm-code')}
-        onPasswordResetSuccess={() => setAuthStep('signin')}
       />
     );
   }
@@ -168,7 +228,7 @@ function App() {
     setActiveModal('new-assignment');
   };
 
-  const handleSaveAssignment = (data) => {
+  const handleSaveAssignment = async (data) => {
     const mergedData = { ...assignmentData, ...data };
     const nextPriority =
       mergedData.gradePercentage !== undefined &&
@@ -186,28 +246,42 @@ function App() {
       : ['No description provided.'];
 
     if (editingAssignmentId !== null) {
-      setAssignments((prev) =>
-        prev.map((item) =>
-          item.id === editingAssignmentId
-            ? {
-                ...item,
-                title: mergedData.title ?? item.title,
-                course: mergedData.course ?? item.course,
-                deadline: nextDeadline,
-                priority: nextPriority,
-                description: nextDescription
-              }
-            : item
-        )
-      );
+      const updates = {
+        title: mergedData.title ?? '',
+        course: mergedData.course ?? '',
+        deadline: nextDeadline,
+        priority: nextPriority,
+        description: nextDescription
+      };
+
+      const { data: updatedRow, error } = await supabase
+        .from('assignments')
+        .update(updates)
+        .eq('id', editingAssignmentId)
+        .eq('user_id', user.id)
+        .select()
+        .single();
+
+      if (!error) {
+        const nextItem = updatedRow
+          ? { ...updatedRow, description: normalizeDescription(updatedRow.description) }
+          : { id: editingAssignmentId, ...updates };
+
+        setAssignments((prev) =>
+          prev.map((item) =>
+            item.id === editingAssignmentId ? { ...item, ...nextItem } : item
+          )
+        );
+      }
+
       setEditingAssignmentId(null);
       setAssignmentData({});
       setActiveModal(null);
       return;
     }
 
-    const newAssignment = {
-      id: Date.now(),
+    const payload = {
+      user_id: user.id,
       title: mergedData.title,
       course: mergedData.course,
       deadline: nextDeadline,
@@ -216,17 +290,39 @@ function App() {
       description: nextDescription
     };
 
-    setAssignments((prev) => [newAssignment, ...prev]);
+    const { data: insertedRow, error } = await supabase
+      .from('assignments')
+      .insert(payload)
+      .select()
+      .single();
+
+    if (!error) {
+      const created = insertedRow
+        ? { ...insertedRow, description: normalizeDescription(insertedRow.description) }
+        : { id: Date.now(), ...payload };
+
+      setAssignments((prev) => [created, ...prev]);
+    }
+
     setAssignmentData({});
     setActiveModal(null);
   };
 
-  const handleCompleteAssignment = (id) => {
-    setAssignments((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, completed: true } : item
-      )
-    );
+  const handleCompleteAssignment = async (id) => {
+    const { error } = await supabase
+      .from('assignments')
+      .update({ completed: true })
+      .eq('id', id)
+      .eq('user_id', user.id);
+
+    if (!error) {
+      setAssignments((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, completed: true } : item
+        )
+      );
+    }
+
     setSelectedAssignmentId(null);
   };
 
@@ -234,7 +330,7 @@ function App() {
 
   return (
     <div className="app">
-      <Header />
+      <Header user={user} onSignOut={signOut} />
 
       <main>
         {activePage === 'home' && (

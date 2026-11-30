@@ -8,6 +8,7 @@ import {
     GoogleLogoIcon,
     XIcon
 } from '@phosphor-icons/react';
+import { supabase } from './lib/supabase';
 
 function isValidEmail(value) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -22,6 +23,8 @@ function SignUpScreen({ onBackToWelcome, onSwitchToSignIn, onSignUpSuccess }) {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [passwordFocused, setPasswordFocused] = useState(false);
     const [formError, setFormError] = useState('');
+    const [infoMessage, setInfoMessage] = useState('');
+    const [submitting, setSubmitting] = useState(false);
 
     const showPasswordRules = passwordFocused || password.length > 0;
     const passwordsMismatch =
@@ -47,7 +50,7 @@ function SignUpScreen({ onBackToWelcome, onSwitchToSignIn, onSignUpSuccess }) {
 
     const allRulesMet = rules.every((rule) => rule.met);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         const trimmedName = name.trim();
@@ -74,7 +77,52 @@ function SignUpScreen({ onBackToWelcome, onSwitchToSignIn, onSignUpSuccess }) {
         }
 
         setFormError('');
+        setInfoMessage('');
+        setSubmitting(true);
+
+        const { data, error: signUpError } = await supabase.auth.signUp({
+            email: trimmedEmail,
+            password,
+            options: {
+                data: {
+                    name: trimmedName
+                }
+            }
+        });
+
+        if (signUpError) {
+            setFormError(signUpError.message);
+            setSubmitting(false);
+            return;
+        }
+
+        const authUser = data?.user;
+
+        if (authUser && data?.session) {
+            const { error: profileError } = await supabase
+                .from('profiles')
+                .upsert({
+                    id: authUser.id,
+                    name: trimmedName,
+                    email: trimmedEmail
+                });
+
+            if (profileError) {
+                setFormError(profileError.message);
+                setSubmitting(false);
+                return;
+            }
+        } else if (authUser && !data?.session) {
+            setInfoMessage(
+                'Account created. Check your email to confirm your address before signing in.'
+            );
+            setSubmitting(false);
+            return;
+        }
+
+        setSubmitting(false);
         onSignUpSuccess?.({
+            id: authUser?.id,
             name: trimmedName,
             email: trimmedEmail
         });
@@ -220,8 +268,18 @@ function SignUpScreen({ onBackToWelcome, onSwitchToSignIn, onSignUpSuccess }) {
                         </p>
                     )}
 
-                    <button type="submit" className="btn btn-primary btn-md">
-                        Create Account
+                    {infoMessage && (
+                        <p className="auth-info" role="status">
+                            {infoMessage}
+                        </p>
+                    )}
+
+                    <button
+                        type="submit"
+                        className="btn btn-primary btn-md"
+                        disabled={submitting}
+                    >
+                        {submitting ? 'Creating Account...' : 'Create Account'}
                     </button>
 
                     <div className="auth-divider">

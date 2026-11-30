@@ -6,6 +6,7 @@ import {
     EyeIcon,
     GoogleLogoIcon
 } from '@phosphor-icons/react';
+import { supabase } from './lib/supabase';
 
 function isValidEmail(value) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -22,8 +23,9 @@ function SignIn({
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [formError, setFormError] = useState('');
+    const [submitting, setSubmitting] = useState(false);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         const trimmedEmail = email.trim();
@@ -39,8 +41,44 @@ function SignIn({
         }
 
         setFormError('');
+        setSubmitting(true);
+
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({
+            email: trimmedEmail,
+            password
+        });
+
+        if (signInError) {
+            setFormError(signInError.message);
+            setSubmitting(false);
+            return;
+        }
+
+        const authUser = data?.user;
+        if (authUser) {
+            const { error: profileError } = await supabase
+                .from('profiles')
+                .upsert(
+                    {
+                        id: authUser.id,
+                        email: authUser.email ?? trimmedEmail,
+                        name: authUser.user_metadata?.name ?? ''
+                    },
+                    { onConflict: 'id', ignoreDuplicates: true }
+                );
+
+            if (profileError) {
+                setFormError(profileError.message);
+                setSubmitting(false);
+                return;
+            }
+        }
+
+        setSubmitting(false);
         onSignInSuccess?.({
-            email: trimmedEmail
+            id: authUser?.id,
+            email: authUser?.email ?? trimmedEmail,
+            user: authUser
         });
     };
 
@@ -116,8 +154,12 @@ function SignIn({
                         </p>
                     )}
 
-                    <button type="submit" className="btn btn-primary btn-md">
-                        Sign In
+                    <button
+                        type="submit"
+                        className="btn btn-primary btn-md"
+                        disabled={submitting}
+                    >
+                        {submitting ? 'Signing In...' : 'Sign In'}
                     </button>
 
                     <div className="auth-divider">
