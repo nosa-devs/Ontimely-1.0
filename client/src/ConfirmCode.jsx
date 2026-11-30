@@ -32,6 +32,19 @@ function ConfirmCode({
             return;
         }
 
+        if (cleaned.length > 1 && digits[index]) {
+            const nextDigit = cleaned.replace(digits[index], '').slice(-1) || cleaned.slice(-1);
+            setDigits((prev) => {
+                const next = [...prev];
+                next[index] = nextDigit;
+                return next;
+            });
+            if (index < CODE_LENGTH - 1) {
+                focusBox(index + 1);
+            }
+            return;
+        }
+
         if (cleaned.length > 1) {
             const pastedDigits = cleaned.slice(0, CODE_LENGTH).split('');
             setDigits((prev) => {
@@ -60,11 +73,20 @@ function ConfirmCode({
     const handleKeyDown = (index, e) => {
         if (e.key === 'Backspace') {
             if (!digits[index] && index > 0) {
-                focusBox(index - 1);
+                e.preventDefault();
+                const prevIndex = index - 1;
+                setDigits((prev) => {
+                    const next = [...prev];
+                    next[prevIndex] = '';
+                    return next;
+                });
+                focusBox(prevIndex);
             }
         } else if (e.key === 'ArrowLeft' && index > 0) {
+            e.preventDefault();
             focusBox(index - 1);
         } else if (e.key === 'ArrowRight' && index < CODE_LENGTH - 1) {
+            e.preventDefault();
             focusBox(index + 1);
         }
     };

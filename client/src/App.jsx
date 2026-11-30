@@ -20,6 +20,7 @@ import SignUpScreen from './SignUpScreen.jsx';
 import SignIn from './SignIn.jsx';
 import ForgotPassword from './ForgotPassword.jsx';
 import ConfirmCode from './ConfirmCode.jsx';
+import NewPassword from './NewPassword.jsx';
 
 const MONTH_ABBR = {
   January: 'Jan',
@@ -120,7 +121,17 @@ function App() {
       <ConfirmCode
         email={resetEmail}
         onBackToForgotPassword={() => setAuthStep('forgot-password')}
-        onCodeConfirmed={() => setAuthStep('signin')}
+        onCodeConfirmed={() => setAuthStep('new-password')}
+      />
+    );
+  }
+
+  if (authStep === 'new-password') {
+    return (
+      <NewPassword
+        email={resetEmail}
+        onBackToConfirmCode={() => setAuthStep('confirm-code')}
+        onPasswordResetSuccess={() => setAuthStep('signin')}
       />
     );
   }
