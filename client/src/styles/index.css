@@ -637,6 +637,9 @@ p {
 }
 
 .auth-field {
+.auth-inline-btn {
+  text-align: left
+}
   display: flex;
   flex-direction: column;
   gap: 6px;

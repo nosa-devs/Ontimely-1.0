@@ -15,6 +15,7 @@ function SignIn({
     onBackToWelcome,
     onSwitchToSignUp,
     onSignInSuccess,
+    onForgotPassword,
     onOAuthSignIn
 }) {
     const [email, setEmail] = useState('');
@@ -100,6 +101,13 @@ function SignIn({
                                 {showPassword ? <EyeIcon size={18} /> : <EyeSlashIcon size={18} />}
                             </button>
                         </div>
+                        <button
+                            type="button"
+                            className="auth-inline-btn"
+                            onClick={onForgotPassword}
+                        >
+                            Forgot password?
+                        </button>
                     </div>
 
                     {formError && (

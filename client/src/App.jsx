@@ -18,6 +18,7 @@ import AssignmentDetails from './AssignmentDetails.jsx';
 import WelcomeScreen from './WelcomeScreen.jsx';
 import SignUpScreen from './SignUpScreen.jsx';
 import SignIn from './SignIn.jsx';
+import ForgotPassword from './ForgotPassword.jsx';
 
 const MONTH_ABBR = {
   January: 'Jan',
@@ -95,6 +96,16 @@ function App() {
         onBackToWelcome={() => setAuthStep('welcome')}
         onSwitchToSignUp={() => setAuthStep('signup')}
         onSignInSuccess={() => setAuthStep('app')}
+        onForgotPassword={() => setAuthStep('forgot-password')}
+      />
+    );
+  }
+
+  if (authStep === 'forgot-password') {
+    return (
+      <ForgotPassword
+        onBackToSignIn={() => setAuthStep('signin')}
+        onCodeSent={() => setAuthStep('signin')}
       />
     );
   }
