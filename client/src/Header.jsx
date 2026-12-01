@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  BellSimpleIcon,
+  ListIcon,
   GearSixIcon,
   XIcon
 } from '@phosphor-icons/react';
 
-function Header({ user, avatarUrl, onOpenSettings, onOpenFullProfile }) {
+function Header({
+  user,
+  avatarUrl,
+  onOpenSettings,
+  onOpenFullProfile,
+  onOpenDesktopNav
+}) {
   const [imgFailed, setImgFailed] = useState(false);
   const [overlayOpen, setOverlayOpen] = useState(false);
 
@@ -135,10 +141,11 @@ function Header({ user, avatarUrl, onOpenSettings, onOpenFullProfile }) {
 
           <button
             type="button"
-            className="header-button btn btn-outline icon icon-md"
-            aria-label="Notifications"
+            className="header-button btn btn-outline icon icon-md desktop-menu-btn"
+            aria-label="Open navigation menu"
+            onClick={onOpenDesktopNav}
           >
-            <BellSimpleIcon size={20} />
+            <ListIcon size={20} />
           </button>
         </div>
       </header>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { PlusIcon } from '@phosphor-icons/react';
 
 import './styles/variables.css';
 import './styles/index.css';
@@ -13,6 +14,7 @@ import UpcomingDeadlines from './UpcomingDeadlines.jsx';
 import Assignments from './Assignments.jsx';
 import Calendar from './Calendar.jsx';
 import MobileNavbar from './MobileNavbar.jsx';
+import DesktopNavBar from './DesktopNavBar.jsx';
 import Settings from './Settings.jsx';
 import Profile from './Profile.jsx';
 import CoursesSettings from './CoursesSettings.jsx';
@@ -130,7 +132,7 @@ export async function fetchUserCourses(userId) {
 
   const { data, error } = await supabase
     .from('courses')
-    .select('id, user_id, title, lecturer, semester, year_of_study, created_at')
+    .select('id, user_id, title, lecturers, semester, year_of_study, created_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: true });
 
@@ -158,6 +160,7 @@ function App() {
   const [savingSession, setSavingSession] = useState(false);
   const [sessionError, setSessionError] = useState('');
   const [activePage, setActivePage] = useState('home');
+  const [isDesktopNavOpen, setIsDesktopNavOpen] = useState(false);
   const [activeModal, setActiveModal] = useState(null);
   const [assignmentData, setAssignmentData] = useState({});
   const [editingAssignmentId, setEditingAssignmentId] = useState(null);
@@ -171,6 +174,24 @@ function App() {
   const metadataName = user?.user_metadata?.name;
   const currentYearMeta = user?.user_metadata?.current_year;
   const currentSemesterMeta = user?.user_metadata?.current_semester;
+
+  const handleNavigate = useCallback((page) => {
+    setSelectedAssignmentId(null);
+    setActivePage(page);
+  }, []);
+
+  const handleLogout = useCallback(async () => {
+    setIsDesktopNavOpen(false);
+    setSelectedAssignmentId(null);
+    await signOut?.();
+    setActivePage('home');
+  }, [signOut]);
+
+  const handleOpenNewAssignment = useCallback(() => {
+    setEditingAssignmentId(null);
+    setAssignmentData({});
+    setActiveModal('new-assignment');
+  }, []);
 
   const fetchCourses = useCallback(async () => {
     if (!userId) {
@@ -266,6 +287,7 @@ function App() {
     setShowCurrentSession(false);
     setSkippedCourseOnboarding(false);
     setOnboardingChecked(false);
+    setIsDesktopNavOpen(false);
     setActivePage('home');
 
     const hash = window.location.hash.replace(/^#/, '');
@@ -423,7 +445,7 @@ function App() {
       const rowsToInsert = courseList.map((item) => ({
         user_id: userId,
         title: item.title,
-        lecturer: item.lecturer || ''
+        lecturers: item.lecturers ?? item.lecturer ?? ''
       }));
 
       const { data: inserted, error } = await supabase
@@ -506,7 +528,7 @@ function App() {
     return { ok: true };
   };
 
-  const handleAddCourse = async ({ title, lecturer }) => {
+  const handleAddCourse = async ({ title, lecturers, lecturer }) => {
     if (!userId) return;
 
     const { data: created, error } = await supabase
@@ -514,7 +536,7 @@ function App() {
       .insert({
         user_id: userId,
         title: (title || '').trim() || `Course${courses.length + 1}`,
-        lecturer: (lecturer || '').trim()
+        lecturers: (lecturers ?? lecturer ?? '').trim()
       })
       .select()
       .single();
@@ -529,14 +551,15 @@ function App() {
     }
   };
 
-  const handleUpdateCourse = async (courseId, { title, lecturer }) => {
+  const handleUpdateCourse = async (courseId, { title, lecturers, lecturer }) => {
     if (!userId || !courseId) return;
 
+    const nextLecturers = (lecturers ?? lecturer ?? '').trim();
     const { data: updated, error } = await supabase
       .from('courses')
       .update({
         title: (title || '').trim(),
-        lecturer: (lecturer || '').trim()
+        lecturers: nextLecturers
       })
       .eq('id', courseId)
       .eq('user_id', userId)
@@ -551,7 +574,7 @@ function App() {
     setCourses((prev) =>
       prev.map((item) =>
         String(item.id) === String(courseId)
-          ? updated || { ...item, title, lecturer }
+          ? updated || { ...item, title, lecturers: nextLecturers }
           : item
       )
     );
@@ -620,7 +643,7 @@ function App() {
     return (
       <Profile
         user={user}
-        onBack={() => setActivePage('settings')}
+        onBack={() => handleNavigate('settings')}
         onSaveProfile={handleSaveProfile}
       />
     );
@@ -630,7 +653,7 @@ function App() {
     return (
       <CoursesSettings
         courses={courses}
-        onBack={() => setActivePage('settings')}
+        onBack={() => handleNavigate('settings')}
         onAddCourse={handleAddCourse}
         onUpdateCourse={handleUpdateCourse}
         onDeleteCourse={handleDeleteCourse}
@@ -641,14 +664,14 @@ function App() {
   if (activePage === 'settings') {
     return (
       <Settings
-        onBack={() => setActivePage('home')}
-        onOpenProfile={() => setActivePage('profile')}
-        onOpenCourses={() => setActivePage('courses')}
-        onOpenSession={() => setActivePage('calendar')}
-        onLogOut={async () => {
-          await signOut?.();
-          setActivePage('home');
+        onBack={() => handleNavigate('home')}
+        onOpenProfile={() => handleNavigate('profile')}
+        onOpenCourses={() => handleNavigate('courses')}
+        onOpenSession={() => {
+          setSessionError('');
+          setShowCurrentSession(true);
         }}
+        onLogOut={handleLogout}
       />
     );
   }
@@ -889,20 +912,40 @@ function App() {
     <div className="app">
       <Header
         user={user}
-        onSignOut={signOut}
-        onOpenSettings={() => setActivePage('settings')}
+        onSignOut={handleLogout}
+        onOpenSettings={() => handleNavigate('settings')}
+        onOpenDesktopNav={() => setIsDesktopNavOpen(true)}
+      />
+
+      <DesktopNavBar
+        isOpen={isDesktopNavOpen}
+        onClose={() => setIsDesktopNavOpen(false)}
+        activePage={activePage}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
       />
 
       <main>
         {activePage === 'home' && (
           <>
-            <div className="stats-container">
-              <StatsCard
-                title="Year"
-                value={currentYearMeta || 300}
-              />
-              <StatsCard title="Completed" value={completedCount} />
-              <StatsCard title="Pending" value={upcomingAssignments.length} />
+            <div className="home-top-row">
+              <div className="stats-container">
+                <StatsCard
+                  title="Year"
+                  value={currentYearMeta || 300}
+                />
+                <StatsCard title="Completed" value={completedCount} />
+                <StatsCard title="Pending" value={upcomingAssignments.length} />
+              </div>
+
+              <button
+                type="button"
+                className="desktop-add-assignment-btn"
+                onClick={handleOpenNewAssignment}
+              >
+                <PlusIcon size={20} weight="bold" />
+                <span>Add</span>
+              </button>
             </div>
 
             <WeeklyChart />
@@ -934,12 +977,8 @@ function App() {
 
       <MobileNavbar
         activePage={activePage}
-        onNavigate={setActivePage}
-        onAddClick={() => {
-          setEditingAssignmentId(null);
-          setAssignmentData({});
-          setActiveModal('new-assignment');
-        }}
+        onNavigate={handleNavigate}
+        onAddClick={handleOpenNewAssignment}
       />
 
       {activeModal === 'new-assignment' && (
