@@ -17,7 +17,7 @@ function normalizePriority(value = '') {
   return value.trim().toLowerCase();
 }
 
-function Assignments({ assignments = [], onSelectAssignment }) {
+function Assignments({ assignments = [], courses = [], onSelectAssignment }) {
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'pending' | 'completed'
   const [searchQuery, setSearchQuery] = useState('');
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
@@ -144,6 +144,7 @@ function Assignments({ assignments = [], onSelectAssignment }) {
         isOpen={isFiltersOpen}
         onClose={() => setIsFiltersOpen(false)}
         filters={modalFilters}
+        courses={courses}
         onApply={setModalFilters}
         onReset={setModalFilters}
       />

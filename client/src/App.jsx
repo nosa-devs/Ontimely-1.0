@@ -6,7 +6,28 @@ import './styles/index.css';
 import './styles/modal.css';
 
 import { useAuth } from './context/AuthContext.jsx';
-import { supabase } from './lib/supabase';
+import {
+  getLocalAssignments,
+  getLocalCourses,
+  getLocalProfile,
+  getLocalSessionMeta,
+  saveLocalAssignments,
+  saveLocalCourses,
+  saveLocalProfile,
+  saveLocalSessionMeta
+} from './lib/localstore.js';
+import {
+  completeAssignment,
+  createAssignment,
+  createCourses,
+  deleteAssignment,
+  deleteCourse,
+  loadAssignments,
+  loadCourses,
+  saveProfile,
+  updateAssignment,
+  updateCourse
+} from './lib/repository.js';
 import Header from './Header.jsx';
 import StatsCard from './StatsCard.jsx';
 import WeeklyChart from './WeeklyChart.jsx';
@@ -127,29 +148,38 @@ function normalizeDescription(description) {
   return ['No description provided.'];
 }
 
-export async function fetchUserCourses(userId) {
-  if (!userId) return { data: [], error: null };
-
-  const { data, error } = await supabase
-    .from('courses')
-    .select('id, user_id, title, lecturers, semester, year_of_study, created_at')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: true });
-
-  if (error) {
-    console.error('Failed to fetch courses:', error.message);
-    return { data: [], error };
-  }
-
-  return { data: Array.isArray(data) ? data : [], error: null };
+function hydrateAssignments(rows, courseList = []) {
+  const courseMap = new Map(courseList.map((c) => [String(c.id), c.title]));
+  return (Array.isArray(rows) ? rows : []).map((row) => ({
+    ...row,
+    course: courseMap.get(String(row.course_id)) || row.course || 'Course',
+    deadline: formatDueAtDisplay(row.due_at),
+    description: normalizeDescription(row.description)
+  }));
 }
 
 function App() {
-  const { session, user, loading, signOut } = useAuth();
+  const {
+    session,
+    user,
+    loading,
+    offlineMode,
+    setOfflineMode,
+    enterOfflineMode,
+    signOut,
+    updateUserLocally
+  } = useAuth();
+
+  const [localProfile, setLocalProfile] = useState(() => getLocalProfile());
+  const [localSessionMeta, setLocalSessionMeta] = useState(() =>
+    getLocalSessionMeta()
+  );
 
   const [authStep, setAuthStep] = useState('welcome');
   const [authNotice, setAuthNotice] = useState('');
   const [resetEmail, setResetEmail] = useState('');
+  const [resetDevCode, setResetDevCode] = useState('');
+  const [resetToken, setResetToken] = useState('');
   const [isNewSignUp, setIsNewSignUp] = useState(false);
   const [showAddCourses, setShowAddCourses] = useState(false);
   const [showCurrentSession, setShowCurrentSession] = useState(false);
@@ -164,16 +194,36 @@ function App() {
   const [activeModal, setActiveModal] = useState(null);
   const [assignmentData, setAssignmentData] = useState({});
   const [editingAssignmentId, setEditingAssignmentId] = useState(null);
-  const [assignments, setAssignments] = useState([]);
-  const [courses, setCourses] = useState([]);
+  const [assignments, setAssignments] = useState(() =>
+    hydrateAssignments(getLocalAssignments(), getLocalCourses())
+  );
+  const [courses, setCourses] = useState(() => getLocalCourses());
   const [coursesLoading, setCoursesLoading] = useState(false);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
 
-  const userId = user?.id;
-  const userEmail = user?.email;
-  const metadataName = user?.user_metadata?.name;
-  const currentYearMeta = user?.user_metadata?.current_year;
-  const currentSemesterMeta = user?.user_metadata?.current_semester;
+  const activeUser = user;
+  const userId = activeUser?.id;
+  const currentYearMeta =
+    activeUser?.user_metadata?.current_year || localSessionMeta.current_year;
+  const currentSemesterMeta =
+    activeUser?.user_metadata?.current_semester ||
+    localSessionMeta.current_semester;
+
+  const updateAssignmentsState = useCallback((updater) => {
+    setAssignments((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      saveLocalAssignments(next);
+      return next;
+    });
+  }, []);
+
+  const updateCoursesState = useCallback((updater) => {
+    setCourses((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      saveLocalCourses(next);
+      return next;
+    });
+  }, []);
 
   const handleNavigate = useCallback((page) => {
     setSelectedAssignmentId(null);
@@ -183,7 +233,8 @@ function App() {
   const handleLogout = useCallback(async () => {
     setIsDesktopNavOpen(false);
     setSelectedAssignmentId(null);
-    await signOut?.();
+    await signOut();
+    setAuthStep('welcome');
     setActivePage('home');
   }, [signOut]);
 
@@ -194,77 +245,42 @@ function App() {
   }, []);
 
   const fetchCourses = useCallback(async () => {
-    if (!userId) {
-      setCourses([]);
-      setCoursesLoading(false);
-      return [];
-    }
-
     setCoursesLoading(true);
-    const { data } = await fetchUserCourses(userId);
+    const { data } = await loadCourses({ offlineOnly: offlineMode || !userId });
     setCourses(data);
     setCoursesLoading(false);
     return data;
-  }, [userId]);
+  }, [userId, offlineMode]);
 
   const fetchAssignments = useCallback(
     async (courseList = []) => {
-      if (!userId) {
-        setAssignments([]);
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from('assignments')
-        .select('*')
-        .eq('user_id', userId)
-        .order('due_at', { ascending: true });
-
-      if (error) {
-        console.error('Failed to fetch assignments:', error.message);
-        return;
-      }
-
-      const courseMap = new Map(courseList.map((c) => [String(c.id), c.title]));
-
-      if (Array.isArray(data)) {
-        setAssignments(
-          data.map((row) => ({
-            ...row,
-            course:
-              courseMap.get(String(row.course_id)) || row.course || 'Course',
-            deadline: formatDueAtDisplay(row.due_at),
-            description: normalizeDescription(row.description)
-          }))
-        );
-      }
+      const { data } = await loadAssignments({
+        offlineOnly: offlineMode || !userId
+      });
+      const hydrated = hydrateAssignments(data, courseList);
+      saveLocalAssignments(hydrated);
+      setAssignments(hydrated);
     },
-    [userId]
+    [userId, offlineMode]
   );
 
   useEffect(() => {
+    if (offlineMode) {
+      setAuthNotice('');
+      setAuthStep('app');
+      const localCourses = getLocalCourses();
+      const localRows = getLocalAssignments();
+      setCourses(localCourses);
+      setAssignments(hydrateAssignments(localRows, localCourses));
+      setOnboardingChecked(true);
+      return;
+    }
+
     if (loading) return;
 
     if (session && userId) {
       setAuthNotice('');
       setAuthStep('app');
-
-      if (userEmail) {
-        const displayName =
-          metadataName || userEmail.split('@')[0] || 'Student';
-        supabase
-          .from('profiles')
-          .upsert({
-            id: userId,
-            name: displayName,
-            email: userEmail
-          })
-          .then(({ error }) => {
-            if (error) {
-              console.error('Failed to sync profile:', error.message);
-            }
-          });
-      }
 
       fetchCourses().then((loadedCourses) => {
         fetchAssignments(loadedCourses);
@@ -280,8 +296,6 @@ function App() {
       return;
     }
 
-    setAssignments([]);
-    setCourses([]);
     setIsNewSignUp(false);
     setShowAddCourses(false);
     setShowCurrentSession(false);
@@ -289,26 +303,6 @@ function App() {
     setOnboardingChecked(false);
     setIsDesktopNavOpen(false);
     setActivePage('home');
-
-    const hash = window.location.hash.replace(/^#/, '');
-    if (hash) {
-      const params = new URLSearchParams(hash);
-      if (params.get('error') || params.get('error_code')) {
-        const rawDesc = params.get('error_description');
-        const message = rawDesc
-          ? decodeURIComponent(rawDesc.replace(/\+/g, ' '))
-          : 'Verification link expired or invalid. Please sign up again.';
-
-        setAuthNotice(message);
-        setAuthStep('signup');
-        window.history.replaceState(
-          null,
-          '',
-          window.location.pathname + window.location.search
-        );
-        return;
-      }
-    }
 
     setAuthStep((prev) =>
       prev === 'forgot-password' ||
@@ -320,18 +314,17 @@ function App() {
         : 'welcome'
     );
   }, [
+    offlineMode,
     loading,
     session,
     userId,
-    userEmail,
-    metadataName,
     onboardingChecked,
     skippedCourseOnboarding,
     fetchCourses,
     fetchAssignments
   ]);
 
-  if (loading) {
+  if (!offlineMode && loading) {
     return (
       <div className="app auth-app">
         <div className="auth-top">
@@ -341,7 +334,7 @@ function App() {
     );
   }
 
-  if (!session || !userId) {
+  if (!offlineMode && (!session || !userId)) {
     if (authStep === 'signup') {
       return (
         <SignUpScreen
@@ -393,8 +386,9 @@ function App() {
       return (
         <ForgotPassword
           onBackToSignIn={() => setAuthStep('signin')}
-          onCodeSent={({ email }) => {
+          onCodeSent={({ email, devCode }) => {
             setResetEmail(email);
+            setResetDevCode(devCode || '');
             setAuthStep('confirm-code');
           }}
         />
@@ -405,8 +399,12 @@ function App() {
       return (
         <ConfirmCode
           email={resetEmail}
+          devCode={resetDevCode}
           onBackToForgotPassword={() => setAuthStep('forgot-password')}
-          onCodeConfirmed={() => setAuthStep('new-password')}
+          onCodeConfirmed={({ resetToken: nextResetToken }) => {
+            setResetToken(nextResetToken || '');
+            setAuthStep('new-password');
+          }}
         />
       );
     }
@@ -415,8 +413,13 @@ function App() {
       return (
         <NewPassword
           email={resetEmail}
+          resetToken={resetToken}
           onBackToConfirmCode={() => setAuthStep('confirm-code')}
-          onPasswordResetSuccess={() => setAuthStep('signin')}
+          onPasswordResetSuccess={() => {
+            setResetToken('');
+            setResetDevCode('');
+            setAuthStep('signin');
+          }}
         />
       );
     }
@@ -431,37 +434,40 @@ function App() {
           setAuthNotice('');
           setAuthStep('signin');
         }}
+        onContinueOffline={() => {
+          enterOfflineMode();
+          setAuthStep('app');
+        }}
       />
     );
   }
 
   const handleSaveOnboardingCourses = async (courseList) => {
-    if (!userId) return;
-
     setSavingCourses(true);
     setCoursesError('');
 
     if (courseList.length > 0) {
-      const rowsToInsert = courseList.map((item) => ({
-        user_id: userId,
-        title: item.title,
-        lecturers: item.lecturers ?? item.lecturer ?? ''
+      const prepared = courseList.map((item) => ({
+        title: (item.title || '').trim(),
+        lecturers: (item.lecturers ?? item.lecturer ?? '').trim(),
+        semester: currentSemesterMeta || null,
+        year_of_study: currentYearMeta ? String(currentYearMeta) : null
       }));
 
-      const { data: inserted, error } = await supabase
-        .from('courses')
-        .insert(rowsToInsert)
-        .select();
+      const res = await createCourses({
+        courses: prepared,
+        userId,
+        offlineOnly: offlineMode || !userId
+      });
 
-      if (error) {
+      if (res.error) {
         setSavingCourses(false);
-        console.error('Failed to save onboarding courses:', error.message);
-        setCoursesError(error.message);
+        setCoursesError(res.error);
         return;
       }
 
-      if (Array.isArray(inserted)) {
-        setCourses((prev) => [...prev, ...inserted]);
+      if (Array.isArray(res.courses)) {
+        updateCoursesState((prev) => [...prev, ...res.courses]);
       }
     }
 
@@ -472,130 +478,144 @@ function App() {
   };
 
   const handleSaveCurrentSession = async ({ year, semester }) => {
-    if (!userId) return;
+    const nextYear = year || '100';
+    const nextSemester = semester || 'First';
 
     setSavingSession(true);
     setSessionError('');
 
-    const { error } = await supabase.auth.updateUser({
-      data: {
-        current_year: year || '100',
-        current_semester: semester || 'First'
-      }
+    const nextMeta = {
+      current_year: nextYear,
+      current_semester: nextSemester
+    };
+    setLocalSessionMeta(nextMeta);
+    saveLocalSessionMeta(nextMeta);
+
+    const res = await saveProfile({
+      updates: {
+        year_of_study: nextYear,
+        current_semester: nextSemester
+      },
+      offlineOnly: offlineMode || !userId
     });
 
     setSavingSession(false);
 
-    if (error) {
-      console.error('Failed to save current session:', error.message);
-      setSessionError(error.message);
+    if (res.error) {
+      setSessionError(res.error);
       return;
     }
 
+    updateUserLocally({
+      year_of_study: nextYear,
+      current_semester: nextSemester
+    });
     setShowCurrentSession(false);
   };
 
   const handleSaveProfile = async ({ name: nextName, avatarUrl }) => {
-    if (!userId) return { error: 'Not signed in' };
-
     const trimmedName = (nextName || '').trim();
-    const updates = {
+    const updatedLocal = {
+      ...localProfile,
       ...(trimmedName ? { name: trimmedName } : {}),
       ...(avatarUrl !== undefined ? { avatar_url: avatarUrl } : {})
     };
 
-    const { error: authError } = await supabase.auth.updateUser({
-      data: updates
+    setLocalProfile(updatedLocal);
+    saveLocalProfile(updatedLocal);
+
+    const res = await saveProfile({
+      updates: {
+        ...(trimmedName ? { name: trimmedName } : {}),
+        ...(avatarUrl !== undefined ? { avatar_url: avatarUrl } : {})
+      },
+      offlineOnly: offlineMode || !userId
     });
 
-    if (authError) {
-      console.error('Failed to update user metadata:', authError.message);
-      return { error: authError.message };
+    if (res.error) {
+      return { error: res.error };
     }
 
-    if (userEmail && trimmedName) {
-      const { error: profileError } = await supabase.from('profiles').upsert({
-        id: userId,
-        name: trimmedName,
-        email: userEmail
-      });
-
-      if (profileError) {
-        console.error('Failed to sync profile:', profileError.message);
-      }
-    }
-
+    updateUserLocally({
+      ...(trimmedName ? { name: trimmedName } : {}),
+      ...(avatarUrl !== undefined ? { avatar_url: avatarUrl } : {})
+    });
     return { ok: true };
   };
 
   const handleAddCourse = async ({ title, lecturers, lecturer }) => {
-    if (!userId) return;
+    const res = await createCourses({
+      courses: [
+        {
+          title: (title || '').trim() || `Course${courses.length + 1}`,
+          lecturers: (lecturers ?? lecturer ?? '').trim(),
+          semester: currentSemesterMeta || null,
+          year_of_study: currentYearMeta ? String(currentYearMeta) : null
+        }
+      ],
+      userId,
+      offlineOnly: offlineMode || !userId
+    });
 
-    const { data: created, error } = await supabase
-      .from('courses')
-      .insert({
-        user_id: userId,
-        title: (title || '').trim() || `Course${courses.length + 1}`,
-        lecturers: (lecturers ?? lecturer ?? '').trim()
-      })
-      .select()
-      .single();
-
-    if (error) {
-      console.error('Failed to add course:', error.message);
+    if (res.error) {
+      console.error('Failed to add course:', res.error);
       return;
     }
 
-    if (created) {
-      setCourses((prev) => [...prev, created]);
+    if (Array.isArray(res.courses) && res.courses.length > 0) {
+      updateCoursesState((prev) => [...prev, ...res.courses]);
     }
   };
 
   const handleUpdateCourse = async (courseId, { title, lecturers, lecturer }) => {
-    if (!userId || !courseId) return;
+    if (!courseId) return;
 
+    const nextTitle = (title || '').trim();
     const nextLecturers = (lecturers ?? lecturer ?? '').trim();
-    const { data: updated, error } = await supabase
-      .from('courses')
-      .update({
-        title: (title || '').trim(),
-        lecturers: nextLecturers
-      })
-      .eq('id', courseId)
-      .eq('user_id', userId)
-      .select()
-      .single();
 
-    if (error) {
-      console.error('Failed to update course:', error.message);
+    const res = await updateCourse({
+      id: courseId,
+      updates: { title: nextTitle, lecturers: nextLecturers },
+      offlineOnly: offlineMode || !userId
+    });
+
+    if (res.error) {
+      console.error('Failed to update course:', res.error);
       return;
     }
 
-    setCourses((prev) =>
+    updateCoursesState((prev) =>
       prev.map((item) =>
         String(item.id) === String(courseId)
-          ? updated || { ...item, title, lecturers: nextLecturers }
+          ? res.course || {
+              ...item,
+              title: nextTitle,
+              lecturers: nextLecturers,
+              lecturer: nextLecturers
+            }
           : item
       )
     );
   };
 
   const handleDeleteCourse = async (courseId) => {
-    if (!userId || !courseId) return;
+    if (!courseId) return;
 
-    const { error } = await supabase
-      .from('courses')
-      .delete()
-      .eq('id', courseId)
-      .eq('user_id', userId);
+    const res = await deleteCourse({
+      id: courseId,
+      offlineOnly: offlineMode || !userId
+    });
 
-    if (error) {
-      console.error('Failed to delete course:', error.message);
+    if (res.error) {
+      console.error('Failed to delete course:', res.error);
       return;
     }
 
-    setCourses((prev) =>
+    updateCoursesState((prev) =>
       prev.filter((item) => String(item.id) !== String(courseId))
+    );
+    updateAssignmentsState((prev) =>
+      prev.filter((item) => String(item.course_id) !== String(courseId))
     );
   };
 
@@ -642,7 +662,7 @@ function App() {
   if (activePage === 'profile') {
     return (
       <Profile
-        user={user}
+        user={activeUser}
         onBack={() => handleNavigate('settings')}
         onSaveProfile={handleSaveProfile}
       />
@@ -664,6 +684,8 @@ function App() {
   if (activePage === 'settings') {
     return (
       <Settings
+        offlineMode={offlineMode}
+        onToggleOfflineMode={setOfflineMode}
         onBack={() => handleNavigate('home')}
         onOpenProfile={() => handleNavigate('profile')}
         onOpenCourses={() => handleNavigate('courses')}
@@ -718,33 +740,45 @@ function App() {
   };
 
   const handleSaveAssignment = async (data) => {
-    if (!userId) return;
-
     const mergedData = { ...assignmentData, ...data };
-    let resolvedCourseId = mergedData.course_id || courses[0]?.id;
+    const matchedCourse =
+      courses.find((c) => String(c.id) === String(mergedData.course_id)) ||
+      courses.find(
+        (c) =>
+          mergedData.course &&
+          c.title?.toLowerCase() === mergedData.course.trim().toLowerCase()
+      ) ||
+      courses[0];
+
+    let resolvedCourseId = matchedCourse?.id || '';
     let courseTitle =
-      courses.find((c) => String(c.id) === String(resolvedCourseId))?.title ||
+      matchedCourse?.title ||
       (typeof mergedData.course === 'string' && mergedData.course.trim()) ||
       'General Course';
 
     if (!resolvedCourseId) {
-      const { data: createdCourse, error: courseError } = await supabase
-        .from('courses')
-        .insert({
-          user_id: userId,
-          title: courseTitle
-        })
-        .select()
-        .single();
+      const createdRes = await createCourses({
+        courses: [
+          {
+            title: courseTitle,
+            lecturers: '',
+            semester: currentSemesterMeta || null,
+            year_of_study: currentYearMeta ? String(currentYearMeta) : null
+          }
+        ],
+        userId,
+        offlineOnly: offlineMode || !userId
+      });
 
-      if (courseError || !createdCourse) {
-        console.error('Failed to auto-create course:', courseError?.message);
+      if (createdRes.error || !createdRes.courses?.[0]) {
+        console.error('Failed to auto-create course:', createdRes.error);
         return;
       }
 
+      const createdCourse = createdRes.courses[0];
       resolvedCourseId = createdCourse.id;
       courseTitle = createdCourse.title;
-      setCourses((prev) => [...prev, createdCourse]);
+      updateCoursesState((prev) => [...prev, createdCourse]);
     }
 
     const nextPriority =
@@ -773,42 +807,32 @@ function App() {
         title: (mergedData.title ?? '').trim(),
         due_at: nextDueAt,
         priority: nextPriority,
-        description: nextDescription,
-        updated_at: new Date().toISOString()
+        description: nextDescription
       };
 
-      const { data: updatedRow, error } = await supabase
-        .from('assignments')
-        .update(updates)
-        .eq('id', editingAssignmentId)
-        .eq('user_id', userId)
-        .select()
-        .single();
+      const res = await updateAssignment({
+        id: editingAssignmentId,
+        updates,
+        offlineOnly: offlineMode || !userId
+      });
 
-      if (error) {
-        console.error('Failed to update assignment:', error.message);
+      if (res.error) {
+        console.error('Failed to update assignment:', res.error);
         return;
       }
 
-      const nextItem = updatedRow
-        ? {
-            ...updatedRow,
-            course: courseTitle,
-            deadline: formatDueAtDisplay(updatedRow.due_at),
-            description: normalizeDescription(updatedRow.description)
-          }
-        : {
-            id: editingAssignmentId,
-            ...updates,
-            course: courseTitle,
-            deadline: formatDueAtDisplay(updates.due_at),
-            description: normalizeDescription(updates.description)
-          };
+      const row = res.assignment || { id: editingAssignmentId, ...updates };
+      const hydrated = {
+        ...row,
+        course: courseTitle,
+        deadline: formatDueAtDisplay(row.due_at),
+        description: normalizeDescription(row.description)
+      };
 
-      setAssignments((prev) =>
+      updateAssignmentsState((prev) =>
         prev.map((item) =>
           String(item.id) === String(editingAssignmentId)
-            ? { ...item, ...nextItem }
+            ? { ...item, ...hydrated }
             : item
         )
       );
@@ -819,35 +843,32 @@ function App() {
       return;
     }
 
-    const payload = {
-      user_id: userId,
-      course_id: resolvedCourseId,
-      title: (mergedData.title ?? '').trim(),
-      due_at: nextDueAt,
-      priority: nextPriority,
-      completed: false,
-      description: nextDescription
-    };
+    const res = await createAssignment({
+      payload: {
+        user_id: userId,
+        course_id: resolvedCourseId,
+        title: (mergedData.title ?? '').trim(),
+        due_at: nextDueAt,
+        priority: nextPriority,
+        completed: false,
+        description: nextDescription
+      },
+      offlineOnly: offlineMode || !userId
+    });
 
-    const { data: insertedRow, error } = await supabase
-      .from('assignments')
-      .insert(payload)
-      .select()
-      .single();
-
-    if (error) {
-      console.error('Failed to create assignment:', error.message);
+    if (res.error) {
+      console.error('Failed to create assignment:', res.error);
       return;
     }
 
-    if (insertedRow) {
+    if (res.assignment) {
       const created = {
-        ...insertedRow,
+        ...res.assignment,
         course: courseTitle,
-        deadline: formatDueAtDisplay(insertedRow.due_at),
-        description: normalizeDescription(insertedRow.description)
+        deadline: formatDueAtDisplay(res.assignment.due_at),
+        description: normalizeDescription(res.assignment.description)
       };
-      setAssignments((prev) => [created, ...prev]);
+      updateAssignmentsState((prev) => [created, ...prev]);
     }
 
     setAssignmentData({});
@@ -855,28 +876,29 @@ function App() {
   };
 
   const handleCompleteAssignment = async (id) => {
-    if (!id || !userId) return;
+    if (!id) return;
 
     const completedAt = new Date().toISOString();
-    const { error } = await supabase
-      .from('assignments')
-      .update({
-        completed: true,
-        completed_at: completedAt,
-        updated_at: completedAt
-      })
-      .eq('id', id)
-      .eq('user_id', userId);
+    const res = await completeAssignment({
+      id,
+      completedAt,
+      offlineOnly: offlineMode || !userId
+    });
 
-    if (error) {
-      console.error('Failed to complete assignment:', error.message);
+    if (res.error) {
+      console.error('Failed to complete assignment:', res.error);
       return;
     }
 
-    setAssignments((prev) =>
+    updateAssignmentsState((prev) =>
       prev.map((item) =>
         String(item.id) === String(id)
-          ? { ...item, completed: true, completed_at: completedAt }
+          ? {
+              ...item,
+              completed: true,
+              completed_at: completedAt,
+              updated_at: completedAt
+            }
           : item
       )
     );
@@ -884,20 +906,19 @@ function App() {
   };
 
   const handleDeleteAssignment = async (id) => {
-    if (!id || !userId) return;
+    if (!id) return;
 
-    const { error } = await supabase
-      .from('assignments')
-      .delete()
-      .eq('id', id)
-      .eq('user_id', userId);
+    const res = await deleteAssignment({
+      id,
+      offlineOnly: offlineMode || !userId
+    });
 
-    if (error) {
-      console.error('Failed to delete assignment:', error.message);
+    if (res.error) {
+      console.error('Failed to delete assignment:', res.error);
       return;
     }
 
-    setAssignments((prev) =>
+    updateAssignmentsState((prev) =>
       prev.filter((item) => String(item.id) !== String(id))
     );
 
@@ -911,9 +932,10 @@ function App() {
   return (
     <div className="app">
       <Header
-        user={user}
+        user={activeUser}
         onSignOut={handleLogout}
         onOpenSettings={() => handleNavigate('settings')}
+        onOpenFullProfile={() => handleNavigate('profile')}
         onOpenDesktopNav={() => setIsDesktopNavOpen(true)}
       />
 
@@ -930,10 +952,7 @@ function App() {
           <>
             <div className="home-top-row">
               <div className="stats-container">
-                <StatsCard
-                  title="Year"
-                  value={currentYearMeta || 300}
-                />
+                <StatsCard title="Year" value={currentYearMeta || 300} />
                 <StatsCard title="Completed" value={completedCount} />
                 <StatsCard title="Pending" value={upcomingAssignments.length} />
               </div>

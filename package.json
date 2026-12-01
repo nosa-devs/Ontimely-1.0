@@ -1,0 +1,15 @@
+{
+  "name": "ontimely",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev:api": "node dev-api.mjs",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "lint": "npm --prefix client run lint"
+  },
+  "dependencies": {
+    "pg": "^8.13.3"
+  }
+}

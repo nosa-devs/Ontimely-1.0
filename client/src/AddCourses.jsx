@@ -13,7 +13,7 @@ function AddCourses({
       ? initialCourses.map((course, index) => ({
           id: course.id || `course-row-${index}`,
           title: course.title || '',
-          lecturer: course.lecturer || ''
+          lecturer: course.lecturers ?? course.lecturer ?? ''
         }))
       : [
           { id: 'course-row-1', title: '', lecturer: '' },

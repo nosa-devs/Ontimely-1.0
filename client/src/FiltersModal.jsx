@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { XIcon, CaretDownIcon } from '@phosphor-icons/react';
 
 const PRIORITIES = [
@@ -7,18 +7,33 @@ const PRIORITIES = [
   { value: 'high', label: 'High', variant: 'primary' }
 ];
 
-const COURSES = [
-  { value: '', label: 'All Courses' },
-  { value: 'MAT 101', label: 'MAT 101' },
-  { value: 'PSY 101', label: 'PSY 101' },
-  { value: 'CSC 101', label: 'CSC 101' }
-];
-
-function FiltersModal({ isOpen, onClose, filters, onApply, onReset }) {
+function FiltersModal({
+  isOpen,
+  onClose,
+  filters,
+  courses = [],
+  onApply,
+  onReset
+}) {
   const [draftFilters, setDraftFilters] = useState({
     priority: filters?.priority || '',
     course: filters?.course || ''
   });
+
+  const courseOptions = useMemo(() => {
+    const titles = Array.from(
+      new Set(
+        courses
+          .map((c) => (typeof c === 'string' ? c : c?.title || ''))
+          .map((t) => t.trim())
+          .filter(Boolean)
+      )
+    );
+    return [
+      { value: '', label: 'All Courses' },
+      ...titles.map((title) => ({ value: title, label: title }))
+    ];
+  }, [courses]);
 
   useEffect(() => {
     if (isOpen) {
@@ -119,7 +134,7 @@ function FiltersModal({ isOpen, onClose, filters, onApply, onReset }) {
                   }))
                 }
               >
-                {COURSES.map((option) => (
+                {courseOptions.map((option) => (
                   <option key={option.value || 'all'} value={option.value}>
                     {option.label}
                   </option>

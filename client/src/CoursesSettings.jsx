@@ -21,7 +21,7 @@ function CoursesSettings({
     courses.forEach((course) => {
       nextDrafts[course.id] = {
         title: course.title || '',
-        lecturer: course.lecturer || ''
+        lecturer: course.lecturers ?? course.lecturer ?? ''
       };
     });
     setDrafts(nextDrafts);
@@ -61,10 +61,11 @@ function CoursesSettings({
 
     if (
       trimmedTitle !== (course.title || '') ||
-      trimmedLecturer !== (course.lecturer || '')
+      trimmedLecturer !== (course.lecturers ?? course.lecturer ?? '')
     ) {
       onUpdateCourse?.(course.id, {
         title: trimmedTitle,
+        lecturers: trimmedLecturer,
         lecturer: trimmedLecturer
       });
     }
@@ -111,7 +112,7 @@ function CoursesSettings({
             {sortedCourses.map((course, idx) => {
               const draft = drafts[course.id] || {
                 title: course.title || '',
-                lecturer: course.lecturer || ''
+                lecturer: course.lecturers ?? course.lecturer ?? ''
               };
 
               return (

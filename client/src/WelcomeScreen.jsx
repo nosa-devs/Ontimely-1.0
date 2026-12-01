@@ -1,4 +1,4 @@
-function WelcomeScreen({ onGetStarted, onSignIn }) {
+function WelcomeScreen({ onGetStarted, onSignIn, onContinueOffline }) {
   return (
     <div className="app welcome-app">
       <div className="welcome-body">
@@ -26,6 +26,16 @@ function WelcomeScreen({ onGetStarted, onSignIn }) {
         >
           I already have an account
         </button>
+
+        {onContinueOffline && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-md"
+            onClick={onContinueOffline}
+          >
+            Continue offline
+          </button>
+        )}
       </div>
     </div>
   );
