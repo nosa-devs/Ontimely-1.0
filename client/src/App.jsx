@@ -14,6 +14,7 @@ import Assignments from './Assignments.jsx';
 import Calendar from './Calendar.jsx';
 import MobileNavbar from './MobileNavbar.jsx';
 import Settings from './Settings.jsx';
+import Profile from './Profile.jsx';
 import CoursesSettings from './CoursesSettings.jsx';
 import NewAssignmentModal from './NewAssignmentModal.jsx';
 import AssignmentDetailsModal from './AssignmentDetailsModal.jsx';
@@ -472,6 +473,39 @@ function App() {
     setShowCurrentSession(false);
   };
 
+  const handleSaveProfile = async ({ name: nextName, avatarUrl }) => {
+    if (!userId) return { error: 'Not signed in' };
+
+    const trimmedName = (nextName || '').trim();
+    const updates = {
+      ...(trimmedName ? { name: trimmedName } : {}),
+      ...(avatarUrl !== undefined ? { avatar_url: avatarUrl } : {})
+    };
+
+    const { error: authError } = await supabase.auth.updateUser({
+      data: updates
+    });
+
+    if (authError) {
+      console.error('Failed to update user metadata:', authError.message);
+      return { error: authError.message };
+    }
+
+    if (userEmail && trimmedName) {
+      const { error: profileError } = await supabase.from('profiles').upsert({
+        id: userId,
+        name: trimmedName,
+        email: userEmail
+      });
+
+      if (profileError) {
+        console.error('Failed to sync profile:', profileError.message);
+      }
+    }
+
+    return { ok: true };
+  };
+
   const handleAddCourse = async ({ title, lecturer }) => {
     if (!userId) return;
 
@@ -582,6 +616,16 @@ function App() {
     );
   }
 
+  if (activePage === 'profile') {
+    return (
+      <Profile
+        user={user}
+        onBack={() => setActivePage('settings')}
+        onSaveProfile={handleSaveProfile}
+      />
+    );
+  }
+
   if (activePage === 'courses') {
     return (
       <CoursesSettings
@@ -598,7 +642,7 @@ function App() {
     return (
       <Settings
         onBack={() => setActivePage('home')}
-        onOpenProfile={() => setActivePage('home')}
+        onOpenProfile={() => setActivePage('profile')}
         onOpenCourses={() => setActivePage('courses')}
         onOpenSession={() => setActivePage('calendar')}
         onLogOut={async () => {
