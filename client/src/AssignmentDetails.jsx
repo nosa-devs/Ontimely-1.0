@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ClockCountdownIcon, TrashIcon, XIcon } from '@phosphor-icons/react';
 
 const PRIORITY_ITEMS = [
@@ -10,8 +11,11 @@ function AssignmentDetails({
   assignment,
   onClose,
   onEdit,
-  onComplete
+  onComplete,
+  onDelete
 }) {
+  const [deleting, setDeleting] = useState(false);
+
   if (!assignment) return null;
 
   const currentPriority = assignment.priority
@@ -24,6 +28,16 @@ function AssignmentDetails({
     : assignment.description
       ? [assignment.description]
       : ['No description provided.'];
+
+  const handleDeleteClick = async () => {
+    if (!onDelete || deleting) return;
+    setDeleting(true);
+    try {
+      await onDelete(assignment.id);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <div className="new-assignment-overlay" onClick={onClose}>
@@ -60,7 +74,8 @@ function AssignmentDetails({
               type="button"
               className="btn btn-sm icon icon-md btn-secondary"
               aria-label="Delete assignment"
-              onClick={() => {}}
+              disabled={deleting}
+              onClick={handleDeleteClick}
             >
               <TrashIcon size={16} />
             </button>

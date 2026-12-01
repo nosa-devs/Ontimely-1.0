@@ -68,9 +68,10 @@ function buildDueAtIso(data) {
     if (period === 'PM' && h < 12) h += 12;
     if (period === 'AM' && h === 12) h = 0;
     hours24 = Math.min(Math.max(h, 0), 23);
-    minutes = data.minutes !== undefined && data.minutes !== ''
-      ? Math.min(Math.max(Number(data.minutes), 0), 59)
-      : 0;
+    minutes =
+      data.minutes !== undefined && data.minutes !== ''
+        ? Math.min(Math.max(Number(data.minutes), 0), 59)
+        : 0;
   }
 
   const parsedDate = new Date(year, monthIdx, day, hours24, minutes, 0, 0);
@@ -120,6 +121,23 @@ function normalizeDescription(description) {
   return ['No description provided.'];
 }
 
+export async function fetchUserCourses(userId) {
+  if (!userId) return { data: [], error: null };
+
+  const { data, error } = await supabase
+    .from('courses')
+    .select('id, user_id, title, semester, year_of_study, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    console.error('Failed to fetch courses:', error.message);
+    return { data: [], error };
+  }
+
+  return { data: Array.isArray(data) ? data : [], error: null };
+}
+
 function App() {
   const { session, user, loading, signOut } = useAuth();
 
@@ -132,60 +150,57 @@ function App() {
   const [editingAssignmentId, setEditingAssignmentId] = useState(null);
   const [assignments, setAssignments] = useState([]);
   const [courses, setCourses] = useState([]);
+  const [coursesLoading, setCoursesLoading] = useState(false);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
 
   const fetchCourses = useCallback(async () => {
     if (!user?.id) {
       setCourses([]);
+      setCoursesLoading(false);
       return [];
     }
 
-    const { data, error } = await supabase
-      .from('courses')
-      .select('id, title, semester, year_of_study, created_at')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: true });
-
-    if (error) {
-      console.error('Failed to fetch courses:', error.message);
-      return [];
-    }
-
-    const list = Array.isArray(data) ? data : [];
-    setCourses(list);
-    return list;
+    setCoursesLoading(true);
+    const { data } = await fetchUserCourses(user.id);
+    setCourses(data);
+    setCoursesLoading(false);
+    return data;
   }, [user?.id]);
 
-  const fetchAssignments = useCallback(async (courseList = []) => {
-    if (!user?.id) {
-      setAssignments([]);
-      return;
-    }
+  const fetchAssignments = useCallback(
+    async (courseList = []) => {
+      if (!user?.id) {
+        setAssignments([]);
+        return;
+      }
 
-    const { data, error } = await supabase
-      .from('assignments')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('due_at', { ascending: true });
+      const { data, error } = await supabase
+        .from('assignments')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('due_at', { ascending: true });
 
-    if (error) {
-      console.error('Failed to fetch assignments:', error.message);
-      return;
-    }
+      if (error) {
+        console.error('Failed to fetch assignments:', error.message);
+        return;
+      }
 
-    const courseMap = new Map(courseList.map((c) => [String(c.id), c.title]));
+      const courseMap = new Map(courseList.map((c) => [String(c.id), c.title]));
 
-    if (Array.isArray(data)) {
-      setAssignments(
-        data.map((row) => ({
-          ...row,
-          course: courseMap.get(String(row.course_id)) || row.course || 'Course',
-          deadline: formatDueAtDisplay(row.due_at),
-          description: normalizeDescription(row.description)
-        }))
-      );
-    }
-  }, [user?.id]);
+      if (Array.isArray(data)) {
+        setAssignments(
+          data.map((row) => ({
+            ...row,
+            course:
+              courseMap.get(String(row.course_id)) || row.course || 'Course',
+            deadline: formatDueAtDisplay(row.due_at),
+            description: normalizeDescription(row.description)
+          }))
+        );
+      }
+    },
+    [user?.id]
+  );
 
   useEffect(() => {
     if (loading) return;
@@ -555,6 +570,29 @@ function App() {
     setSelectedAssignmentId(null);
   };
 
+  const handleDeleteAssignment = async (id) => {
+    if (!id || !user?.id) return;
+
+    const { error } = await supabase
+      .from('assignments')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', user.id);
+
+    if (error) {
+      console.error('Failed to delete assignment:', error.message);
+      return;
+    }
+
+    setAssignments((prev) =>
+      prev.filter((item) => String(item.id) !== String(id))
+    );
+
+    if (String(selectedAssignmentId) === String(id)) {
+      setSelectedAssignmentId(null);
+    }
+  };
+
   const isEditing = editingAssignmentId !== null;
 
   return (
@@ -586,6 +624,9 @@ function App() {
         {activePage === 'assignments' && (
           <Assignments
             assignments={assignments}
+            courses={courses}
+            coursesLoading={coursesLoading}
+            onRefreshCourses={fetchCourses}
             onSelectAssignment={setSelectedAssignmentId}
           />
         )}
@@ -611,6 +652,7 @@ function App() {
       {activeModal === 'new-assignment' && (
         <NewAssignmentModal
           courses={courses}
+          coursesLoading={coursesLoading}
           onClose={handleCloseCreateModal}
           initialData={assignmentData}
           headerTitle={isEditing ? 'Edit assignment' : undefined}
@@ -636,6 +678,7 @@ function App() {
         onClose={() => setSelectedAssignmentId(null)}
         onEdit={handleStartEditAssignment}
         onComplete={handleCompleteAssignment}
+        onDelete={handleDeleteAssignment}
       />
     </div>
   );
