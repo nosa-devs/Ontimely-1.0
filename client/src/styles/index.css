@@ -1400,3 +1400,122 @@ p {
   opacity: 0.8;
 }
 
+
+/* Calendar  */
+.calendar-card {
+  background: var(--surface-card, #fdfcf9);
+  border-radius: 28px;
+  padding: 20px 18px 24px;
+  box-shadow: 0 12px 30px rgba(20, 20, 20, 0.06);
+}
+
+.calendar-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.calendar-month-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-primary, #181818);
+}
+
+.calendar-nav-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 999px;
+  background: var(--text-primary, #181818);
+  color: var(--surface-card, #fdfcf9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.calendar-nav-btn:hover {
+  opacity: 0.88;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 10px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary, #181818);
+  padding: 4px 0;
+}
+
+.calendar-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 8px;
+  justify-items: center;
+}
+
+.calendar-cell {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary, #181818);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.calendar-cell.empty {
+  pointer-events: none;
+}
+
+.calendar-cell:not(.empty):hover {
+  background: rgba(24, 24, 24, 0.06);
+}
+
+.calendar-cell.priority-low {
+  background: var(--success-500, #22c55e);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.calendar-cell.priority-medium {
+  background: var(--accent-900, #9a3412);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.calendar-cell.priority-high {
+  background: var(--danger-500, #ef4444);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.calendar-cell.has-pending {
+  background: var(--accent-500, #e86a33);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.calendar-cell.selected {
+  outline: 2px solid var(--text-primary, #181818);
+  outline-offset: 2px;
+  font-weight: 700;
+}
