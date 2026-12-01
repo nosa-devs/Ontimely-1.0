@@ -41,6 +41,19 @@ select option {
   outline: none;
 }
 
+input {
+      width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid var(--neutral-600);
+    border-radius: 100px;
+    outline: none;
+    background: var(--neutral-50);
+    color: var(--neutral-900);
+    font: inherit;
+}
+
 label {
   text-align: left;
   font-size: 14px;
@@ -784,3 +797,209 @@ p {
 .code-hint strong {
   font-weight: 700;
 }
+
+/* Add course */
+.onboarding-app {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+.onboarding-container {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.onboarding-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.onboarding-course-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.onboarding-course-row {
+  .btn-secondary:first-of-type {
+    height: 48px;
+  }
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.onboarding-field-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.onboarding-field-label {
+  text-align: left;
+}
+
+.onboarding-add-btn {
+  width: 100%;
+  padding: 32px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--neutral-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.onboarding-continue-btn {
+  width: 100%;
+}
+
+/* Session */
+.session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.session-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.session-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.session-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.session-pill-select {
+  width: 100%;
+  border-radius: 999px;
+  background: #ffffff;
+  border: none;
+  padding: 12px;
+}
+
+
+.session-continue-btn {
+  width: 100%;
+}
+
+/* Courses  */
+.app.courses-section {
+  justify-content: flex-start;
+}
+.courses-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.courses-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.courses-add-card-btn {
+  width: 100%;
+  min-height: 76px;
+  border-radius: 28px;
+  background: #ffffff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* settings  */
+.settings-app {
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-row {
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 18px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.settings-row:hover {
+  filter: brightness(0.98);
+}
+
+.settings-row-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.settings-row-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #141414;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
